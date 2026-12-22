@@ -1,0 +1,26 @@
+schema_version: https://argstop.dev/contract/v1
+tool: gh
+contract_version: 0.1.0
+commands:
+  repo:
+    effect: read
+    reversible: 'yes'
+    plan:
+      mode: native
+      args:
+      - --json
+    net:
+    - kind: static
+      endpoint: https://api.github.com
+    - kind: static
+      endpoint: github.com:443
+    filesystem:
+      read:
+      - /etc/hosts
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+    subprocesses:
+    - gh

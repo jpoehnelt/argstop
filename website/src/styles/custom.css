@@ -1,0 +1,114 @@
+/* Minimal teal and slate semantic tokens for dark and light modes. */
+:root {
+  --sl-color-accent-low: #0b2e2c;
+  --sl-color-accent: #2dd4bf;
+  --sl-color-accent-high: #99f6e4;
+  --sl-color-white: #f8fafc;
+  --sl-color-gray-1: #e2e8f0;
+  --sl-color-gray-2: #cbd5e1;
+  --sl-color-gray-3: #94a3b8;
+  --sl-color-gray-4: #475569;
+  --sl-color-gray-5: #1e293b;
+  --sl-color-gray-6: #111827;
+  --sl-color-black: #0b1117;
+  --am-surface-subtle: #111827;
+  --am-border-subtle: #243242;
+  --am-code-bg: #0f172a;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #ccfbf1;
+  --sl-color-accent: #0f766e;
+  --sl-color-accent-high: #115e59;
+  --sl-color-white: #0f172a;
+  --sl-color-gray-1: #1e293b;
+  --sl-color-gray-2: #334155;
+  --sl-color-gray-3: #475569;
+  --sl-color-gray-4: #64748b;
+  --sl-color-gray-5: #cbd5e1;
+  --sl-color-gray-6: #f1f5f9;
+  --sl-color-gray-7: #f8fafc;
+  --sl-color-black: #ffffff;
+  --am-surface-subtle: #f8fafc;
+  --am-border-subtle: #cbd5e1;
+  --am-code-bg: #f1f5f9;
+}
+
+/* Keep the hero surface flat and clean (no decorative glow or grid). */
+[data-has-hero] .page {
+  background: var(--sl-color-bg);
+}
+
+.hero {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.hero h1 {
+  letter-spacing: -0.03em;
+  max-width: 24ch;
+}
+
+.hero .tagline {
+  max-width: 58ch;
+  color: var(--sl-color-gray-2);
+}
+
+/* Ensure wide contract and spec tables scroll inside their container on narrow viewports. */
+.sl-markdown-content table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sl-markdown-content table td:first-child code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.sl-markdown-content table td:not(:first-child) code {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.sl-markdown-content code {
+  overflow-wrap: break-word;
+}
+
+.sl-markdown-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--am-border-subtle);
+}
+
+.sl-markdown-content details {
+  border: 1px solid var(--am-border-subtle);
+  border-radius: 0.5rem;
+  background: var(--am-surface-subtle);
+  padding: 0.75rem 1rem;
+  margin-block: 1rem;
+}
+
+.sl-markdown-content details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content details[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

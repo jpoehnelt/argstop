@@ -1,0 +1,9 @@
+name: curl version is promptless
+recipe: ../../recipes/curl.yaml
+command: [curl, --version]
+env:
+  AGENT_MODE: "1"
+skip_if_binary_missing: curl
+expect:
+  exit_code: 0
+  stdout_contains: curl

@@ -1,0 +1,10 @@
+name: himalaya option before send subcommand is refused
+recipe: ../../recipes/himalaya.yaml
+command: [himalaya, message, --debug, send, draft.eml]
+env:
+  AGENT_MODE: "1"
+expect:
+  exit_code: 81
+  stderr_json:
+    code: policy_denied
+    retryable: false

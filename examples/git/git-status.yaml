@@ -1,0 +1,9 @@
+name: git status is promptless and porcelain
+recipe: ../../recipes/git.yaml
+command: [git, status]
+env:
+  AGENT_MODE: "1"
+fixture: git_dirty_repo
+expect:
+  exit_code: 0
+  stdout_contains: "? tracked.txt"

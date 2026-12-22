@@ -1,0 +1,11 @@
+name: todoist delete requires confirmation
+recipe: ../../recipes/todoist.yaml
+command: [todoist, delete, "123"]
+env:
+  AGENT_MODE: "1"
+expect:
+  exit_code: 82
+  stderr_json:
+    code: confirmation_required
+    retryable: false
+    remediation: command requires plan confirmation; rerun with AGENT_CONFIRM=<token>

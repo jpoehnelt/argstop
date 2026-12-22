@@ -1,0 +1,20 @@
+{
+  "schema_version": "https://argstop.dev/intent/v1",
+  "tool": "git",
+  "command": "push",
+  "effect": "write",
+  "reversible": "partial",
+  "idempotent": false,
+  "argv": ["git", "push", "origin", "main"],
+  "argv_hash": "example-argv-hash",
+  "env_hash": "example-env-hash",
+  "credentials": {
+    "env": [],
+    "host_handles": ["git-credential"]
+  },
+  "credential_hash": "example-credential-hash",
+  "state_fingerprint": "example-state-fingerprint",
+  "network": ["github.com:443"],
+  "subprocesses": ["git"],
+  "token": "example-token"
+}

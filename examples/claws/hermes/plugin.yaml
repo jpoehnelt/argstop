@@ -1,0 +1,5 @@
+name: argstop
+version: "0.2.0"
+description: "Post-expansion CLI classification via argstop-shim and Ed25519 approval broker."
+provides_hooks:
+  - pre_tool_call

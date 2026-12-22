@@ -1,0 +1,153 @@
+schema_version: https://argstop.dev/contract/v1
+tool: wrangler
+contract_version: 0.1.0
+commands:
+  whoami:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+  deployments.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+  tail:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+  kv.namespace.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+  d1.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+  r2.bucket.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+  dev:
+    effect: write
+    reversible: 'yes'
+    net: []
+  deploy:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+  d1.execute:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+  secret.put:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+  secret.delete:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+  delete:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.cloudflare.com:443
+    credentials:
+      env:
+      - CLOUDFLARE_API_TOKEN
+      host_handles:
+      - cloudflare
+wrapper:
+  real_binary: wrangler
+  env:
+    CI: 'true'
+    NO_COLOR: '1'
+    WRANGLER_SEND_METRICS: 'false'
+  errors:
+  - regex: not logged in|Authentication error|Invalid API Token|CLOUDFLARE_API_TOKEN
+    code: auth_required
+    retryable: false
+    remediation: CLOUDFLARE_API_TOKEN not injected
+  - regex: Too Many Requests|rate limit|429
+    code: rate_limited
+    retryable: true
+    remediation: Cloudflare API rate limited the request

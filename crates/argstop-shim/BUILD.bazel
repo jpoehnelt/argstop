@@ -1,0 +1,26 @@
+load("@crates//:defs.bzl", "all_crate_deps")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_clippy", "rustfmt_test")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["Cargo.toml"])
+
+rust_binary(
+    name = "argstop-shim",
+    srcs = ["src/main.rs"],
+    edition = "2024",
+    version = "0.2.0",
+    deps = ["//crates/argstop-core:argstop_core"] + all_crate_deps(normal = True),
+)
+
+rust_clippy(
+    name = "clippy",
+    testonly = True,
+    deps = [":argstop-shim"],
+)
+
+rustfmt_test(
+    name = "rustfmt_test",
+    size = "small",
+    targets = [":argstop-shim"],
+)

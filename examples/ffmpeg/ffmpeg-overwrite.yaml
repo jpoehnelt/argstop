@@ -1,0 +1,11 @@
+name: ffmpeg overwrite requires confirmation
+recipe: ../../recipes/ffmpeg.yaml
+command: [ffmpeg, -i, in.mp4, out.mp4]
+env:
+  AGENT_MODE: "1"
+fixture: ffmpeg_existing_output
+skip_if_binary_missing: ffmpeg
+expect:
+  exit_code: 82
+  stderr_json:
+    code: confirmation_required

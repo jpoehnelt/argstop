@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://argstop.dev/schemas/attestation.schema.json",
+  "title": "Argstop Attestation Event v1",
+  "type": "object",
+  "required": ["schema_version", "tool", "token", "observed", "declared", "verdict"],
+  "properties": {
+    "schema_version": { "const": "https://argstop.dev/attestation/v1" },
+    "tool": { "type": "string" },
+    "token": { "type": "string" },
+    "observed": { "type": "object" },
+    "declared": { "type": "object" },
+    "verdict": { "enum": ["match", "violation", "unknown"] },
+    "violations": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

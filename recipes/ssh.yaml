@@ -1,0 +1,34 @@
+schema_version: https://argstop.dev/contract/v1
+tool: ssh
+contract_version: 0.1.0
+commands:
+  default:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    io:
+      tty: allow
+    net:
+    - kind: arg
+      mode: host_arg
+    credentials:
+      env:
+      - SSH_AUTH_SOCK
+      host_handles:
+      - ssh-agent
+    inject:
+    - -o
+    - BatchMode=yes
+wrapper:
+  real_binary: ssh
+  env:
+    SSH_ASKPASS_REQUIRE: never
+  errors:
+  - regex: Permission denied|Host key verification failed
+    code: auth_required
+    retryable: false
+    remediation: SSH key or known_hosts verification failed
+  - regex: Connection timed out|Could not resolve hostname|Connection refused
+    code: rate_limited
+    retryable: true
+    remediation: SSH endpoint unreachable

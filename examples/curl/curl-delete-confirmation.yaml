@@ -1,0 +1,10 @@
+name: curl DELETE escalates and requires confirmation
+recipe: ../../recipes/curl.yaml
+command: [curl, -X, DELETE, https://api.example.com/item/1]
+env:
+  AGENT_MODE: "1"
+expect:
+  exit_code: 82
+  stderr_json:
+    code: confirmation_required
+    retryable: false

@@ -1,0 +1,14 @@
+name: kubectl apply plan declares cluster API state
+recipe: ../../recipes/kubectl.yaml
+command:
+- kubectl
+- apply
+- -f
+- deploy.yaml
+env:
+  AGENT_MODE: '1'
+  AGENT_PLAN: '1'
+expect:
+  exit_code: 0
+  effect: write
+  network: []

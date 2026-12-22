@@ -1,0 +1,11 @@
+name: git global flag before subcommand is refused
+recipe: ../../recipes/git.yaml
+command: [git, -c, http.extraHeader=x, push, origin, main]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 81
+  stderr_json:
+    code: policy_denied
+    retryable: false

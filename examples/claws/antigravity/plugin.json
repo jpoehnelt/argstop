@@ -1,0 +1,21 @@
+{
+  "name": "argstop",
+  "displayName": "argstop",
+  "version": "0.2.0",
+  "description": "Typed CLI contracts and Ed25519 approval gates for commands that Antigravity runs.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Justin Poehnelt",
+    "url": "https://github.com/jpoehnelt"
+  },
+  "homepage": "https://jpoehnelt.github.io/argstop/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jpoehnelt/argstop.git"
+  },
+  "suggestedPrompts": [
+    "Classify `git push --force origin HEAD` with argstop",
+    "Inspect the bundled argstop contract for kubectl",
+    "Scaffold an audit-mode argstop contract for a custom CLI"
+  ]
+}

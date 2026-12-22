@@ -1,0 +1,81 @@
+name: Docs
+
+on:
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'docs/**'
+      - 'recipes/**'
+      - 'schemas/**'
+      - 'examples/**'
+      - 'install.sh'
+      - '.github/workflows/docs.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'docs/**'
+      - 'recipes/**'
+      - 'schemas/**'
+      - 'examples/**'
+      - 'install.sh'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+      - name: Configure GitHub Pages metadata
+        id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+      - name: Install dependencies
+        run: pnpm --dir website install --frozen-lockfile
+      - name: Build static docs site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin || 'https://jpoehnelt.github.io' }}
+          BASE_PATH: ${{ github.event_name != 'pull_request' && steps.pages.outputs.base_path || '/argstop' }}
+        run: pnpm --dir website run build
+      - name: Verify built SEO, AEO, schemas, and internal links
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin || 'https://jpoehnelt.github.io' }}
+          BASE_PATH: ${{ github.event_name != 'pull_request' && steps.pages.outputs.base_path || '/argstop' }}
+        run: pnpm --dir website run verify
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

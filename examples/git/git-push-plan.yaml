@@ -1,0 +1,10 @@
+name: git push emits plan intent
+recipe: ../../recipes/git.yaml
+command: [git, push, origin, main]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+fixture: git_remote_repo
+expect:
+  exit_code: 0
+  effect: write

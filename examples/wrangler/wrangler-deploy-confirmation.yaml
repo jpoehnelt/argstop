@@ -1,0 +1,10 @@
+name: wrangler deploy requires confirmation
+recipe: ../../recipes/wrangler.yaml
+command: [wrangler, deploy]
+env:
+  AGENT_MODE: "1"
+expect:
+  exit_code: 82
+  stderr_json:
+    code: confirmation_required
+    retryable: false

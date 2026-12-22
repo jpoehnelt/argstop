@@ -1,0 +1,391 @@
+schema_version: https://argstop.dev/contract/v1
+tool: git
+contract_version: 0.1.0
+defaults:
+  state_probes:
+  - remote_url
+  - state_1
+probes:
+  remote_url:
+    kind: exec
+    argv:
+    - git
+    - config
+    - --get
+    - remote.${positional:0:origin}.url
+  state_1:
+    kind: exec
+    argv:
+    - git
+    - rev-parse
+    - HEAD
+commands:
+  status:
+    effect: read
+    reversible: 'yes'
+    net: []
+    allowed_flags:
+    - -s
+    - --short
+    - -b
+    - --branch
+    - --porcelain
+    - --porcelain=v1
+    - --porcelain=v2
+    - -u
+    - --untracked-files
+    - --ignored
+    - -z
+    - --long
+    - --show-stash
+    - --ahead-behind
+    - --no-ahead-behind
+    - --renames
+    - --no-renames
+    - -v
+    - --verbose
+    inject:
+    - --porcelain=v2
+  diff:
+    effect: read
+    reversible: 'yes'
+    net: []
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --ext-diff
+        - --textconv
+      then:
+        effect: admin
+        reversible: 'no'
+        requires_confirmation: true
+  log:
+    effect: read
+    reversible: 'yes'
+    net: []
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --ext-diff
+        - --textconv
+      then:
+        effect: admin
+        reversible: 'no'
+        requires_confirmation: true
+  show:
+    effect: read
+    reversible: 'yes'
+    net: []
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --ext-diff
+        - --textconv
+      then:
+        effect: admin
+        reversible: 'no'
+        requires_confirmation: true
+  rev-parse:
+    effect: read
+    reversible: 'yes'
+    net: []
+  ls-files:
+    effect: read
+    reversible: 'yes'
+    net: []
+  blame:
+    effect: read
+    reversible: 'yes'
+    net: []
+  describe:
+    effect: read
+    reversible: 'yes'
+    net: []
+  branch:
+    effect: read
+    reversible: 'yes'
+    net: []
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - -d
+        - -D
+        - --delete
+      then:
+        effect: delete
+        reversible: 'no'
+        requires_confirmation: true
+    - when:
+        kind: flag
+        match_flags:
+        - -m
+        - -M
+        - -c
+        - -C
+      then:
+        effect: write
+        reversible: partial
+  tag:
+    effect: read
+    reversible: 'yes'
+    net: []
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - -d
+        - --delete
+      then:
+        effect: delete
+        reversible: 'no'
+        requires_confirmation: true
+    - when:
+        kind: flag
+        match_flags:
+        - -a
+        - -s
+        - -f
+        - --force
+      then:
+        effect: write
+        reversible: partial
+  remote:
+    effect: read
+    reversible: 'yes'
+    net: []
+  remote.add:
+    effect: write
+    reversible: 'yes'
+    net: []
+  remote.set-url:
+    effect: write
+    reversible: partial
+    net: []
+  remote.remove:
+    effect: delete
+    reversible: partial
+    requires_confirmation: true
+    net: []
+  stash:
+    effect: write
+    reversible: 'yes'
+    net: []
+  stash.list:
+    effect: read
+    reversible: 'yes'
+    net: []
+  stash.show:
+    effect: read
+    reversible: 'yes'
+    net: []
+  stash.drop:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+  stash.clear:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+  add:
+    effect: write
+    reversible: 'yes'
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net: []
+  commit:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net: []
+  checkout:
+    effect: write
+    reversible: partial
+    net: []
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - -f
+        - --force
+      then:
+        reversible: 'no'
+        requires_confirmation: true
+  switch:
+    effect: write
+    reversible: partial
+    net: []
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - -f
+        - --force
+        - --discard-changes
+      then:
+        reversible: 'no'
+        requires_confirmation: true
+  merge:
+    effect: write
+    reversible: partial
+    net: []
+  cherry-pick:
+    effect: write
+    reversible: partial
+    net: []
+  rebase:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net: []
+  reset:
+    effect: write
+    reversible: partial
+    net: []
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --hard
+      then:
+        effect: delete
+        reversible: 'no'
+        requires_confirmation: true
+  clean:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net: []
+  rm:
+    effect: delete
+    reversible: partial
+    requires_confirmation: true
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net: []
+  fetch:
+    effect: write
+    reversible: 'yes'
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net:
+    - kind: probe
+      probe: remote_url
+    credentials:
+      host_handles:
+      - git-credential
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --upload-pack
+      then:
+        effect: admin
+        reversible: 'no'
+        requires_confirmation: true
+  pull:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net:
+    - kind: probe
+      probe: remote_url
+    credentials:
+      host_handles:
+      - git-credential
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --upload-pack
+      then:
+        effect: admin
+        reversible: 'no'
+        requires_confirmation: true
+  push:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dry-run
+      - --porcelain
+    net:
+    - kind: probe
+      probe: remote_url
+    credentials:
+      host_handles:
+      - git-credential
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --force
+        - -f
+        - --force-with-lease
+        - --delete
+        - --mirror
+      then:
+        reversible: 'no'
+        requires_confirmation: true
+    - when:
+        kind: flag
+        match_flags:
+        - --receive-pack
+        - --exec
+      then:
+        effect: admin
+        reversible: 'no'
+        requires_confirmation: true
+wrapper:
+  real_binary: git
+  flags:
+  - flag: -C
+    scope: global
+    takes_value: true
+  - flag: --no-pager
+    scope: global
+  - flag: -uall
+    single_dash_word: true
+    scope: command
+  - flag: --git-dir
+    takes_value: true
+    scope: global
+  - flag: --work-tree
+    takes_value: true
+    scope: global
+  normalize:
+  - from: -f
+    to: --force
+  env:
+    GIT_TERMINAL_PROMPT: '0'
+    GIT_EDITOR: 'false'
+    GIT_PAGER: cat
+    GCM_INTERACTIVE: never
+  errors:
+  - regex: could not read Username|Authentication failed|terminal prompts disabled|No
+      such device or address
+    code: auth_required
+    retryable: false
+    remediation: credential provider not injected

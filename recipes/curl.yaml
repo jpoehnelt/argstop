@@ -1,0 +1,165 @@
+schema_version: https://argstop.dev/contract/v1
+tool: curl
+contract_version: 0.1.0
+commands:
+  default:
+    effect: read
+    reversible: 'yes'
+    io:
+      stdin: pipe
+    net:
+    - kind: arg
+      mode: url
+    allowed_flags:
+    - -s
+    - --silent
+    - -S
+    - --show-error
+    - -f
+    - --fail
+    - -L
+    - --location
+    - -I
+    - --head
+    - -i
+    - --include
+    - -H
+    - --header
+    - -A
+    - --user-agent
+    - -v
+    - --verbose
+    - --compressed
+    - --http1.1
+    - --http2
+    - --max-time
+    - -m
+    - --connect-timeout
+    - --retry
+    - --retry-delay
+    - -w
+    - --write-out
+    - -G
+    - --get
+    - --version
+    - -V
+    - -h
+    - --help
+    - -X
+    - --request
+    - -d
+    - --data
+    - --data-raw
+    - --data-binary
+    - --data-urlencode
+    - --json
+    - -F
+    - --form
+    - -T
+    - --upload-file
+    - -o
+    - --output
+    - -O
+    - --remote-name
+    - -K
+    - --config
+    - --netrc-file
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - -X
+        - --request
+        value_in:
+        - DELETE
+      then:
+        effect: delete
+        reversible: 'no'
+        requires_confirmation: true
+    - when:
+        kind: flag
+        match_flags:
+        - -X
+        - --request
+        value_in:
+        - POST
+        - PUT
+        - PATCH
+      then:
+        effect: write
+        reversible: partial
+    - when:
+        kind: flag
+        match_flags:
+        - -d
+        - --data
+        - --data-raw
+        - --data-binary
+        - --data-urlencode
+        - --json
+        - -F
+        - --form
+        - -T
+        - --upload-file
+        - -o
+        - --output
+        - -O
+        - --remote-name
+      then:
+        effect: write
+        reversible: partial
+    - when:
+        kind: flag
+        match_flags:
+        - -K
+        - --config
+        - --netrc-file
+      then:
+        effect: admin
+        reversible: 'no'
+        requires_confirmation: true
+    inject:
+    - --fail
+    - --silent
+    - --show-error
+    - --location
+wrapper:
+  real_binary: curl
+  flags:
+  - flag: -X
+    takes_value: true
+    scope: command
+  - flag: --request
+    takes_value: true
+    scope: command
+  - flag: --url
+    takes_value: true
+    scope: command
+  - flag: -d
+    takes_value: true
+    scope: command
+  - flag: --data
+    takes_value: true
+    scope: command
+  - flag: -H
+    takes_value: true
+    scope: command
+  - flag: --header
+    takes_value: true
+    scope: command
+  - flag: -o
+    takes_value: true
+    scope: command
+  - flag: --output
+    takes_value: true
+    scope: command
+  errors:
+  - regex: Could not resolve host|Failed to connect|Connection refused
+    code: rate_limited
+    retryable: true
+    remediation: network endpoint unavailable
+  - regex: 'HTTP response code said error|The requested URL returned error: 401|The
+      requested URL returned error: 403'
+    code: auth_required
+    retryable: false
+    remediation: credential or authorization header not injected

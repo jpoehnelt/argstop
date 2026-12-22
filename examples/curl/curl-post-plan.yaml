@@ -1,0 +1,11 @@
+name: curl POST plan classifies as write
+recipe: ../../recipes/curl.yaml
+command: [curl, -X, POST, -d, foo=bar, https://api.example.com/item]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: write
+  network:
+    - api.example.com:443

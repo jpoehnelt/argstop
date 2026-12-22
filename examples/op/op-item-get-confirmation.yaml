@@ -1,0 +1,10 @@
+name: op item get requires confirmation
+recipe: ../../recipes/op.yaml
+command: [op, item, get, example-secret]
+env:
+  AGENT_MODE: "1"
+expect:
+  exit_code: 82
+  stderr_json:
+    code: confirmation_required
+    retryable: false

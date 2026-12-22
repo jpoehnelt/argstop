@@ -1,0 +1,12 @@
+name: git push auth failure normalizes
+recipe: ../../recipes/git.yaml
+command: [git, push, origin, main]
+env:
+  AGENT_MODE: "1"
+fixture: fake_git_auth_failure
+expect:
+  exit_code: 80
+  stderr_json:
+    code: auth_required
+    retryable: false
+    remediation: credential provider not injected

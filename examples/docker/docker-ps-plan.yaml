@@ -1,0 +1,10 @@
+name: docker ps plan is read with no network
+recipe: ../../recipes/docker.yaml
+command: [docker, ps]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: read
+  network: []

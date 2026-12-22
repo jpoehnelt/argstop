@@ -1,0 +1,36 @@
+schema_version: https://argstop.dev/contract/v1
+tool: psql
+contract_version: 0.1.0
+commands:
+  default:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    io:
+      stdin: pipe
+    net: []
+    credentials:
+      env:
+      - PGPASSWORD
+      - DATABASE_URL
+      host_handles:
+      - postgres
+    inject:
+    - -X
+    - -v
+    - ON_ERROR_STOP=1
+wrapper:
+  real_binary: psql
+  env:
+    PSQL_PAGER: cat
+    PGCONNECT_TIMEOUT: '10'
+  errors:
+  - regex: 'password authentication failed|fe_sendauth: no password supplied|FATAL:.*role
+      .* does not exist'
+    code: auth_required
+    retryable: false
+    remediation: PGPASSWORD or DATABASE_URL not injected
+  - regex: permission denied for
+    code: policy_denied
+    retryable: false
+    remediation: PostgreSQL role lacks permission for the requested statement

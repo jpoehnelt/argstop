@@ -1,0 +1,11 @@
+name: stripe customers list plan declares Stripe API egress
+recipe: ../../recipes/stripe.yaml
+command: [stripe, customers, list]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: read
+  network:
+    - api.stripe.com:443

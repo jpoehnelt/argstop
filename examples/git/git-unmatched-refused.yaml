@@ -1,0 +1,10 @@
+name: git unmatched subcommand is refused
+recipe: ../../recipes/git.yaml
+command: [git, filter-branch, --all]
+env:
+  AGENT_MODE: "1"
+expect:
+  exit_code: 81
+  stderr_json:
+    code: policy_denied
+    retryable: false

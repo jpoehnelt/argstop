@@ -1,0 +1,13 @@
+name: gh repo plan declares GitHub API egress
+recipe: ../../recipes/gh.yaml
+command: [gh, repo, view, jpoehnelt/argstop]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+skip_if_binary_missing: gh
+expect:
+  exit_code: 0
+  effect: read
+  network:
+    - api.github.com:443
+    - github.com:443

@@ -1,0 +1,12 @@
+name: kubectl auth failure normalizes
+recipe: ../../recipes/kubectl.yaml
+command: [kubectl, get, pods]
+env:
+  AGENT_MODE: "1"
+fixture: fake_kubectl_auth_failure
+expect:
+  exit_code: 80
+  stderr_json:
+    code: auth_required
+    retryable: false
+    remediation: kube credentials not injected

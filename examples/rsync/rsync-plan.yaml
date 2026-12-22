@@ -1,0 +1,11 @@
+name: rsync plan classifies as write with ssh host
+recipe: ../../recipes/rsync.yaml
+command: [rsync, -avz, ./dist/, deploy@web.example.com:/var/www/app/]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: write
+  network:
+    - web.example.com:22

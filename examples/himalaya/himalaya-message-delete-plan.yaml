@@ -1,0 +1,16 @@
+name: himalaya message delete declares delete effect
+recipe: ../../recipes/himalaya.yaml
+command:
+- himalaya
+- message
+- delete
+- --mailbox
+- INBOX
+- '42'
+env:
+  AGENT_MODE: '1'
+  AGENT_PLAN: '1'
+expect:
+  exit_code: 0
+  effect: delete
+  network: []

@@ -1,0 +1,13 @@
+name: psql plan declares state-derived postgres endpoint
+recipe: ../../recipes/psql.yaml
+command:
+- psql
+- -c
+- SELECT 1
+env:
+  AGENT_MODE: '1'
+  AGENT_PLAN: '1'
+expect:
+  exit_code: 0
+  effect: write
+  network: []

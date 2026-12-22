@@ -1,0 +1,106 @@
+---
+title: Stop maintaining CLI permission regexes
+description: One typed CLI contract enforced when commands actually run, with configurable Ed25519 approval policy for Auto mode and claws.
+template: splash
+tableOfContents: false
+hero:
+  title: Stop maintaining CLI permission regexes for every agent
+  tagline: One typed CLI contract enforced when commands actually run across Antigravity (agy), Codex, OpenClaw, Hermes, and OpenShell. Safe reads run directly. Smuggled flags fail closed. Your broker or claw configures what auto-approves vs prompts.
+  actions:
+    - text: Get started
+      link: ./getting-started/
+      variant: primary
+    - text: Browse 20 contracts
+      link: ./contracts/
+      variant: secondary
+---
+
+## Install and connect
+
+Install prebuilt binaries with SHA-256 checksum verification, then wrap `agy`, `codex`, `openclaw`, and `hermes` in your shell profile:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jpoehnelt/argstop/main/install.sh | sh
+eval "$(argstop setup shell)"
+```
+
+To auto-approve reversible local writes and prompt only for networked, destructive, or admin commands:
+
+```bash
+eval "$(argstop setup shell --auto-approve local --mode macos-dialog)"
+```
+
+Or install directly into a specific claw with one command (installs user keys, shims, background broker, and native plugin or rules):
+
+```bash
+argstop setup antigravity --auto-approve local
+argstop setup openclaw
+argstop setup hermes
+argstop setup codex
+```
+
+<img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/argstop-cli-demo.gif`} alt="argstop CLI demo" width="1040" height="740" />
+
+## Why regex matchers break
+
+Every agent harness invents its own command-string rules (`command(regex:...)`, `.rules`, `exec-approvals.json`, `approval/detection/`). Any matcher inspecting raw shell text before expansion misses indirect calls inside scripts, variables, and package runners, and forces you to re-encode CLI semantics for every agent.
+
+| Approach | What it inspects | Maintenance cost | Indirect `sh -c` and scripts |
+| --- | --- | --- | --- |
+| Per-agent regex rules | Raw command string before shell expansion | Rewritten for every harness and CLI | Misses variable expansion and wrapper scripts |
+| `argstop` contracts | Real `argv` when the CLI runs, after shell expansion | One typed v1 contract shared across 20 bundled CLIs | Blocks smuggled flags and catches expanded calls |
+
+## Auto mode and claw control
+
+Pair `argstop` with Auto mode or a host-side claw controller. Safe reads run with zero prompt overhead. Smuggled flags fail closed with exit `126`. For confirmation-gated commands, set `--auto-approve` on the broker, wrapper, or claw adapter:
+
+| Tier | Auto-approves | Still prompts or denies |
+| --- | --- | --- |
+| `none` (default) | Nothing | Every gated command |
+| `local` | Reversible `write` calls with no network egress | Networked writes, `delete`, `admin`, irreversible flags, unknown escalated flags |
+| `reversible` | Reversible `write` calls (local or networked) | `delete`, `admin`, irreversible flags, unknown escalated flags |
+| `all` | All gated commands (still signed and audited) | Hard contract denials and smuggled flags (exit `126`) |
+
+When a broker delegates to OpenClaw, Hermes, or any custom webhook with `--mode webhook`, it sends one canonical `card` object (`https://argstop.dev/webhook/v1`) and accepts universal decision strings (`allow`, `approve`, `allow-once`, `allow-always`, `auto_approve`). Add `--session-ttl-secs <n>` so `allow-always` caches `(tool, command, cwd)` in the host broker while still minting a fresh single-use Ed25519 grant per call. The sandboxed agent never holds the signing key or webhook token, so it cannot relax the tier or forge approvals.
+
+`argstop` governs contracted CLIs (`git`, `gh`, `kubectl`, `aws`, `terraform`, and others). OS sandboxes (`OpenShell`, `srt`, Antigravity sandbox, Docker) remain responsible for shell built-ins (`rm`, `mv`) and arbitrary `python -c` or `node -e` code.
+
+## Five security controls
+
+Pair `argstop` with an OS sandbox or computer-use runtime such as NVIDIA OpenShell, NOCA, or `srt`. The sandbox isolates files, hosts, and VMs. `argstop` enforces five controls on CLI execution inside that boundary:
+
+| Control | How `argstop` enforces it |
+| --- | --- |
+| Above proposes, below decides | The agent runs normal CLIs while `argstop-shim` and the host broker decide outside the agent |
+| Authoritative policy below the boundary | Contracts live in root-owned `/etc/argstop/contracts` or compiled into `argstop-shim` and ignore workspace overrides |
+| Check every effect | `argstop-shim` parses real `argv` after shell expansion and classifies every call as `read`, `write`, `delete`, or `admin` |
+| Just-in-time access | Gated commands require a single-use, short-lived Ed25519 `ApprovalGrant` v1 bound to the exact intent hash and nonce |
+| Isolation and recovery | `argstop policy derive` exports OpenShell, `srt`, Antigravity, and Codex policies while `argstop attest monitor` audits observed execution |
+
+## Container sandbox boundary
+
+Inside a non-root Linux container holding only the Ed25519 public key, `argstop-shim` blocks direct tampering and smuggled flags while routing gated commands to an out-of-band host broker over a Unix socket relay. Follow the [NemoClaw and OpenShell guide](./guides/nemoclaw/) to deploy this layout and re-record the demo with `./tools/record-container-demo.sh`.
+
+<img src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/argstop-container-demo.gif`} alt="Linux container sandbox with out-of-band host Ed25519 broker" width="1040" height="740" />
+
+## Approval modes
+
+Choose how the out-of-band broker decides when a command is not auto-approved by `--auto-approve`:
+
+| Environment | Mode flag | Behavior |
+| --- | --- | --- |
+| macOS desktop (default) | `--mode macos-dialog` | Opens a macOS dialog with the command, flags, working directory, and Deny and Approve buttons |
+| Terminal or tmux pane | `--mode interactive` | Prompts `Approve? [y/N]` in the broker terminal |
+| OpenClaw, Hermes, Slack, or CI | `--mode webhook --webhook-url <url>` | Posts the canonical `card` and intent JSON; accepts `{"approved": true}` or `{"decision": "allow-once"}` |
+| Local policy script | `--mode exec --policy-cmd <cmd>` | Runs your command with the intent JSON on stdin and approves on exit `0` |
+| Unattended deny | `--mode deny-all` | Denies every gated command immediately |
+| Unattended allow | `--mode allow-all` | Approves every gated command immediately while still signing and logging |
+
+## Explore the docs
+
+- [Getting started](./getting-started/) covers installation, a 10-second verification run, shell and hook setup, and onboarding new CLIs.
+- [Bundled contracts](./contracts/) documents all 20 built-in v1 CLI contracts with commands, flags, and egress targets.
+- [Specification v1.0](./reference/spec/) defines the contract format, lexer rules, `IntentCore` hashing, and `ApprovalGrant` v1 protocol.
+- [Threat model](./reference/threat-model/) states what the gates protect against, TCB separation, and residual risks.
+- [JSON schemas](./schemas/) publishes machine-readable schemas at stable HTTPS URLs.
+- [llms.txt](./llms.txt) provides a concise index for AI agents and crawlers.

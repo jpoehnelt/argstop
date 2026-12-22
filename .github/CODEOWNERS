@@ -1,0 +1,9 @@
+# Security-critical boundary policies, enforcement engine, and verification gates.
+/policies/ @jpoehnelt
+/schemas/ @jpoehnelt
+/crates/argstop-core/ @jpoehnelt
+/crates/argstop-shim/ @jpoehnelt
+/src/artifact.rs @jpoehnelt
+/src/broker.rs @jpoehnelt
+/tools/adversarial_e2e* @jpoehnelt
+/.github/workflows/ @jpoehnelt

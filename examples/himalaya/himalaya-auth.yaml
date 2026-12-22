@@ -1,0 +1,12 @@
+name: himalaya auth failure normalizes
+recipe: ../../recipes/himalaya.yaml
+command: [himalaya, envelope, list]
+env:
+  AGENT_MODE: "1"
+fixture: fake_himalaya_auth_failure
+expect:
+  exit_code: 80
+  stderr_json:
+    code: auth_required
+    retryable: false
+    remediation: mail account credentials or Himalaya config not injected

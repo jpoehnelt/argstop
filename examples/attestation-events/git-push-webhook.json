@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "intent": {
+    "schema_version": "https://argstop.dev/intent/v1",
+    "tool": "git",
+    "command": "push",
+    "effect": "write",
+    "reversible": "partial",
+    "idempotent": false,
+    "argv": ["git", "push", "origin", "main"],
+    "argv_hash": "example-argv-hash",
+    "env_hash": "example-env-hash",
+    "credentials": {
+      "env": [],
+      "host_handles": ["git-credential"]
+    },
+    "credential_hash": "example-credential-hash",
+    "state_fingerprint": "example-state-fingerprint",
+    "network": ["github.com:443"],
+    "subprocesses": ["git"],
+    "cwd": "/workspace/repo",
+    "token": "example-token"
+  },
+  "intent_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "nonce": "deadbeef00112233445566778899aabb",
+  "ttl_ms": 120000,
+  "summary": "Tool: git\nCommand: push\nCwd: /workspace/repo\nArgv: git push origin main\nEffect: write (reversible: partial, destructive: false)\nNetwork: github.com:443",
+  "card": {
+    "title": "Approve git push",
+    "summary": "Tool: git\nCommand: push\nCwd: /workspace/repo\nArgv: git push origin main\nEffect: write (reversible: partial, destructive: false)\nNetwork: github.com:443",
+    "severity": "warning",
+    "tool": "git",
+    "command": "push",
+    "argv": ["git", "push", "origin", "main"],
+    "cwd": "/workspace/repo",
+    "effect": "write",
+    "reversible": "partial",
+    "destructive": false,
+    "network": ["github.com:443"],
+    "intent_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "nonce": "deadbeef00112233445566778899aabb",
+    "ttl_ms": 120000
+  }
+}

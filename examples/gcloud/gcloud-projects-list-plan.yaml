@@ -1,0 +1,11 @@
+name: gcloud projects list plan declares googleapis egress
+recipe: ../../recipes/gcloud.yaml
+command: [gcloud, projects, list]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: read
+  network:
+    - googleapis.com:443

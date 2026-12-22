@@ -1,0 +1,11 @@
+name: wrangler deployments list plan declares Cloudflare API egress
+recipe: ../../recipes/wrangler.yaml
+command: [wrangler, deployments, list]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: read
+  network:
+    - api.cloudflare.com:443

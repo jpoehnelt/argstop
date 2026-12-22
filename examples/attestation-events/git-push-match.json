@@ -1,0 +1,41 @@
+{
+  "schema_version": "https://argstop.dev/attestation/v1",
+  "tool": "git",
+  "token": "example-token",
+  "observed": {
+    "filesystem": {
+      "read": [
+        ".git/config"
+      ],
+      "write": [
+        ".git/refs"
+      ]
+    },
+    "network": [
+      "github.com:443"
+    ],
+    "processes": [
+      "git"
+    ]
+  },
+  "declared": {
+    "argv_hash": "example-argv-hash",
+    "command": "push",
+    "credential_hash": "example-credential-hash",
+    "credentials": {
+      "host_handles": [
+        "git-credential"
+      ]
+    },
+    "effect": "write",
+    "env_hash": "example-env-hash",
+    "idempotent": false,
+    "network": [
+      "github.com:443"
+    ],
+    "reversible": "partial",
+    "state_fingerprint": "example-state-fingerprint"
+  },
+  "verdict": "match",
+  "violations": []
+}

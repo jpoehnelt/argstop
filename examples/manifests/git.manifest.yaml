@@ -1,0 +1,35 @@
+schema_version: https://argstop.dev/contract/v1
+tool: git
+contract_version: 0.1.0
+commands:
+  status:
+    effect: read
+    reversible: 'yes'
+    plan:
+      mode: synthesized
+    net: []
+    filesystem:
+      read:
+      - /sandbox/.git
+    subprocesses:
+    - git
+  push:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dry-run
+      - --porcelain
+    net: []
+    filesystem:
+      read:
+      - /sandbox/.git
+      write:
+      - /sandbox/.git/refs
+    credentials:
+      host_handles:
+      - git-credential
+    subprocesses:
+    - git
+    - ssh

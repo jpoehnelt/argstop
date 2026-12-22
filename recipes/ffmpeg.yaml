@@ -1,0 +1,47 @@
+schema_version: https://argstop.dev/contract/v1
+tool: ffmpeg
+contract_version: 0.1.0
+defaults:
+  state_probes:
+  - state_0
+probes:
+  state_0:
+    kind: file_meta
+    path: ${arg:last}
+commands:
+  default:
+    effect: write
+    reversible: partial
+    io:
+      stdout: binary
+    net: []
+    rules:
+    - when:
+        kind: path_exists
+        path: ${positional:last}
+      then:
+        requires_confirmation: true
+    inject:
+    - -nostdin
+    confirm_inject:
+    - -y
+wrapper:
+  real_binary: ffmpeg
+  flags:
+  - flag: -nostdin
+    single_dash_word: true
+    scope: command
+  - flag: -i
+    takes_value: true
+    scope: command
+  - flag: -f
+    takes_value: true
+    scope: command
+  - flag: -loglevel
+    takes_value: true
+    scope: command
+  errors:
+  - regex: File .* already exists|Not overwriting
+    code: confirmation_required
+    retryable: false
+    remediation: rerun with AGENT_CONFIRM=<token>

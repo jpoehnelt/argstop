@@ -1,0 +1,284 @@
+load("@crates//:defs.bzl", "all_crate_deps")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_clippy", "rust_library", "rust_test", "rustfmt_test")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+package(default_visibility = ["//visibility:public"])
+
+CONFORMANCE_TOOLS = [
+    "aws",
+    "bw",
+    "cargo",
+    "curl",
+    "docker",
+    "ffmpeg",
+    "gcloud",
+    "gh",
+    "git",
+    "himalaya",
+    "kubectl",
+    "npm",
+    "op",
+    "psql",
+    "rsync",
+    "ssh",
+    "stripe",
+    "terraform",
+    "todoist",
+    "wrangler",
+]
+
+filegroup(
+    name = "recipe_files",
+    srcs = glob(["recipes/*.yaml"]),
+)
+
+filegroup(
+    name = "runtime_data",
+    srcs = glob([
+        "README.md",
+        "SECURITY.md",
+        "docs/**",
+        "examples/**",
+        "policies/**",
+        "recipes/**",
+        "schemas/**",
+    ]) + [
+        "//examples/frameworks/clap:README.md",
+    ],
+)
+
+rust_library(
+    name = "argstop_lib",
+    srcs = glob(
+        ["src/*.rs"],
+        exclude = ["src/main.rs"],
+    ),
+    compile_data = glob(["schemas/*.json"]) + [
+        "examples/claws/antigravity/plugin.json",
+        "examples/claws/antigravity/hooks.json",
+        "examples/claws/antigravity/assets/logo.svg",
+        "examples/claws/antigravity/skills/argstop/SKILL.md",
+        "examples/claws/openclaw/package.json",
+        "examples/claws/openclaw/openclaw.plugin.json",
+        "examples/claws/openclaw/plugin.mjs",
+        "examples/claws/openclaw/webhook_approver.mjs",
+        "examples/claws/hermes/plugin.yaml",
+        "examples/claws/hermes/__init__.py",
+        "examples/claws/hermes/argstop_hermes.py",
+    ],
+    crate_name = "argstop",
+    edition = "2024",
+    version = "0.2.0",
+    deps = ["//crates/argstop-core:argstop_core"] + all_crate_deps(normal = True),
+)
+
+rust_binary(
+    name = "argstop",
+    srcs = ["src/main.rs"],
+    edition = "2024",
+    version = "0.2.0",
+    deps = [
+        ":argstop_lib",
+        "//crates/argstop-core:argstop_core",
+    ] + all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "engine_test",
+    size = "small",
+    srcs = ["tests/engine.rs"],
+    data = [":runtime_data"],
+    edition = "2024",
+    deps = [
+        ":argstop_lib",
+        "//crates/argstop-core:argstop_core",
+    ] + all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "policy_test",
+    size = "small",
+    srcs = ["tests/policy.rs"],
+    data = [":runtime_data"],
+    edition = "2024",
+    deps = [
+        ":argstop_lib",
+        "//crates/argstop-core:argstop_core",
+    ] + all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "crypto_test",
+    size = "small",
+    srcs = ["tests/crypto.rs"],
+    data = [":runtime_data"],
+    edition = "2024",
+    deps = [
+        ":argstop_lib",
+        "//crates/argstop-core:argstop_core",
+    ] + all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "approval_test",
+    size = "small",
+    srcs = ["tests/approval.rs"],
+    data = [
+        ":argstop",
+        "//crates/argstop-shim:argstop-shim",
+        ":runtime_data",
+    ],
+    edition = "2024",
+    rustc_env = {
+        "CARGO_BIN_EXE_argstop": "./argstop",
+        "CARGO_BIN_EXE_argstop_shim": "./crates/argstop-shim/argstop-shim",
+    },
+    deps = [
+        ":argstop_lib",
+        "//crates/argstop-core:argstop_core",
+    ] + all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "claw_test",
+    size = "small",
+    srcs = ["tests/claw.rs"],
+    data = [
+        ":argstop",
+        "//crates/argstop-shim:argstop-shim",
+        ":runtime_data",
+    ],
+    edition = "2024",
+    rustc_env = {
+        "CARGO_BIN_EXE_argstop": "./argstop",
+        "CARGO_BIN_EXE_argstop_shim": "./crates/argstop-shim/argstop-shim",
+    },
+    deps = [
+        ":argstop_lib",
+        "//crates/argstop-core:argstop_core",
+    ] + all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "docs_test",
+    size = "small",
+    srcs = ["tests/docs.rs"],
+    data = [":runtime_data"],
+    edition = "2024",
+    deps = [
+        ":argstop_lib",
+        "//crates/argstop-core:argstop_core",
+    ] + all_crate_deps(normal = True),
+)
+
+rust_clippy(
+    name = "clippy",
+    testonly = True,
+    deps = [
+        ":argstop",
+        ":argstop_lib",
+        ":approval_test",
+        ":claw_test",
+        ":crypto_test",
+        ":docs_test",
+        ":engine_test",
+        ":policy_test",
+    ],
+)
+
+rustfmt_test(
+    name = "rustfmt_test",
+    size = "small",
+    targets = [
+        ":argstop",
+        ":argstop_lib",
+        ":approval_test",
+        ":claw_test",
+        ":crypto_test",
+        ":docs_test",
+        ":engine_test",
+        ":policy_test",
+    ],
+)
+
+[
+    sh_test(
+        name = "conformance_{}_test".format(tool),
+        size = "small",
+        srcs = ["tools/bazel_conformance.sh"],
+        args = [
+            "$(rootpath :argstop)",
+            "examples/{}".format(tool),
+        ],
+        data = [
+            ":argstop",
+            ":runtime_data",
+        ],
+    )
+    for tool in CONFORMANCE_TOOLS
+]
+
+sh_test(
+    name = "artifacts_validation_test",
+    size = "small",
+    srcs = ["tools/bazel_artifacts_test.sh"],
+    args = ["$(rootpath :argstop)"],
+    data = [
+        ":argstop",
+        ":runtime_data",
+    ],
+)
+
+sh_test(
+    name = "boundary_monitor_test",
+    size = "small",
+    srcs = ["tools/bazel_boundary_monitor_test.sh"],
+    args = [
+        "$(rootpath :argstop)",
+        "$(rootpath //crates/argstop-shim:argstop-shim)",
+    ],
+    data = [
+        ":argstop",
+        "//crates/argstop-shim:argstop-shim",
+        ":runtime_data",
+        "tools/check_intent_escalation.sh",
+    ],
+)
+
+filegroup(
+    name = "bundle_inputs",
+    srcs = glob([
+        "recipes/*.yaml",
+        "schemas/*.json",
+        "examples/claws/antigravity/**",
+        "examples/claws/openclaw/*",
+        "examples/claws/hermes/*",
+        "examples/claws/nemoclaw/*",
+    ], exclude = ["**/__pycache__/**"]),
+)
+
+genrule(
+    name = "release_bundle",
+    srcs = [
+        ":argstop",
+        "//crates/argstop-shim:argstop-shim",
+        ":bundle_inputs",
+    ],
+    outs = ["argstop-bundle.tar.gz"],
+    cmd = "$(location tools/bazel_bundle.sh) $@ $(location :argstop) $(location //crates/argstop-shim:argstop-shim) $(locations :bundle_inputs)",
+    tools = ["tools/bazel_bundle.sh"],
+)
+
+sh_test(
+    name = "release_bundle_test",
+    size = "small",
+    srcs = ["tools/bazel_bundle_test.sh"],
+    args = [
+        "$(rootpath :release_bundle)",
+        "$(rootpath :install.sh)",
+    ],
+    data = [
+        ":install.sh",
+        ":release_bundle",
+    ],
+)

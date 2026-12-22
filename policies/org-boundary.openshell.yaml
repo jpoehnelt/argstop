@@ -1,0 +1,182 @@
+# Operator-owned master OpenShell boundary policy.
+# Every derived recipe, manifest, and intent policy in this repo must stay
+# formally contained within this boundary under `openshell-prover check`.
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /bin
+    - /dev/urandom
+    - /etc
+    - /etc/hosts
+    - /home/sandbox/.config/himalaya
+    - /lib
+    - /lib64
+    - /proc
+    - /sandbox/.git
+    - /usr
+  read_write:
+    - /dev/null
+    - /run/argstop/approval.sock
+    - /sandbox
+    - /sandbox/.git/refs
+    - /tmp
+landlock:
+  compatibility: best_effort
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_policies:
+  bw-api-bitwarden-com-443:
+    name: bw-api-bitwarden-com-443
+    endpoints:
+      - host: api.bitwarden.com
+        port: 443
+    binaries:
+      - path: /usr/bin/bw
+      - path: /usr/local/bin/bw
+      - path: /opt/homebrew/bin/bw
+  bw-identity-bitwarden-com-443:
+    name: bw-identity-bitwarden-com-443
+    endpoints:
+      - host: identity.bitwarden.com
+        port: 443
+    binaries:
+      - path: /usr/bin/bw
+      - path: /usr/local/bin/bw
+      - path: /opt/homebrew/bin/bw
+  cargo-crates-io-443:
+    name: cargo-crates-io-443
+    endpoints:
+      - host: crates.io
+        port: 443
+    binaries:
+      - path: /usr/bin/cargo
+      - path: /usr/local/bin/cargo
+      - path: /opt/homebrew/bin/cargo
+  cargo-index-crates-io-443:
+    name: cargo-index-crates-io-443
+    endpoints:
+      - host: index.crates.io
+        port: 443
+    binaries:
+      - path: /usr/bin/cargo
+      - path: /usr/local/bin/cargo
+      - path: /opt/homebrew/bin/cargo
+  cargo-static-crates-io-443:
+    name: cargo-static-crates-io-443
+    endpoints:
+      - host: static.crates.io
+        port: 443
+    binaries:
+      - path: /usr/bin/cargo
+      - path: /usr/local/bin/cargo
+      - path: /opt/homebrew/bin/cargo
+  docker-auth-docker-io-443:
+    name: docker-auth-docker-io-443
+    endpoints:
+      - host: auth.docker.io
+        port: 443
+    binaries:
+      - path: /usr/bin/docker
+      - path: /usr/local/bin/docker
+      - path: /opt/homebrew/bin/docker
+  docker-registry-1-docker-io-443:
+    name: docker-registry-1-docker-io-443
+    endpoints:
+      - host: registry-1.docker.io
+        port: 443
+    binaries:
+      - path: /usr/bin/docker
+      - path: /usr/local/bin/docker
+      - path: /opt/homebrew/bin/docker
+  gcloud-googleapis-com-443:
+    name: gcloud-googleapis-com-443
+    endpoints:
+      - host: googleapis.com
+        port: 443
+    binaries:
+      - path: /usr/bin/gcloud
+      - path: /usr/local/bin/gcloud
+      - path: /opt/homebrew/bin/gcloud
+  gh-api-github-com-443:
+    name: gh-api-github-com-443
+    endpoints:
+      - host: api.github.com
+        port: 443
+    binaries:
+      - path: /usr/bin/gh
+      - path: /usr/local/bin/gh
+      - path: /opt/homebrew/bin/gh
+  gh-github-com-443:
+    name: gh-github-com-443
+    endpoints:
+      - host: github.com
+        port: 443
+    binaries:
+      - path: /usr/bin/gh
+      - path: /usr/local/bin/gh
+      - path: /opt/homebrew/bin/gh
+  git-intent-github-com-443:
+    name: git-intent-github-com-443
+    endpoints:
+      - host: github.com
+        port: 443
+    binaries:
+      - path: /usr/bin/git
+      - path: /usr/local/bin/git
+      - path: /opt/homebrew/bin/git
+  git_github_ssh:
+    name: git-github-ssh
+    endpoints:
+      - host: github.com
+        port: 22
+    binaries:
+      - path: /usr/bin/ssh
+      - path: /usr/local/bin/ssh
+      - path: /opt/homebrew/bin/ssh
+  npm-registry-npmjs-org-443:
+    name: npm-registry-npmjs-org-443
+    endpoints:
+      - host: registry.npmjs.org
+        port: 443
+    binaries:
+      - path: /usr/bin/npm
+      - path: /usr/local/bin/npm
+      - path: /opt/homebrew/bin/npm
+  op-my-1password-com-443:
+    name: op-my-1password-com-443
+    endpoints:
+      - host: my.1password.com
+        port: 443
+    binaries:
+      - path: /usr/bin/op
+      - path: /usr/local/bin/op
+      - path: /opt/homebrew/bin/op
+  stripe-api-stripe-com-443:
+    name: stripe-api-stripe-com-443
+    endpoints:
+      - host: api.stripe.com
+        port: 443
+    binaries:
+      - path: /usr/bin/stripe
+      - path: /usr/local/bin/stripe
+      - path: /opt/homebrew/bin/stripe
+  todoist-api-todoist-com-443:
+    name: todoist-api-todoist-com-443
+    endpoints:
+      - host: api.todoist.com
+        port: 443
+    binaries:
+      - path: /usr/bin/todoist
+      - path: /usr/local/bin/todoist
+      - path: /opt/homebrew/bin/todoist
+  wrangler-api-cloudflare-com-443:
+    name: wrangler-api-cloudflare-com-443
+    endpoints:
+      - host: api.cloudflare.com
+        port: 443
+    binaries:
+      - path: /usr/bin/wrangler
+      - path: /usr/local/bin/wrangler
+      - path: /opt/homebrew/bin/wrangler

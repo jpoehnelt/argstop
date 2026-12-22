@@ -1,0 +1,22 @@
+# Multi-arch minimal OCI shim layer published to ghcr.io/jpoehnelt/argstop-shim.
+#
+# Consume in any sandbox Dockerfile (zero Rust toolchain required):
+#   COPY --from=ghcr.io/jpoehnelt/argstop-shim:v0.2.0 /usr/local/argstop /usr/local/argstop
+#
+# Local single-arch build:
+#   mkdir -p ctx && cp target/release/argstop-shim ctx/
+#   docker build -f examples/claws/nemoclaw/Dockerfile.shim-layer -t argstop-shim:local ctx
+
+FROM debian:trixie-slim AS builder
+
+COPY argstop-shim /usr/local/argstop/bin/argstop-shim
+RUN chmod 0755 /usr/local/argstop/bin/argstop-shim \
+  && mkdir -p /usr/local/argstop/shims \
+  && for tool in aws bw cargo curl docker ffmpeg gcloud gh git himalaya kubectl npm op psql rsync ssh stripe terraform todoist wrangler; do \
+       ln /usr/local/argstop/bin/argstop-shim "/usr/local/argstop/shims/${tool}"; \
+     done \
+  && chmod 0755 /usr/local/argstop/shims \
+  && /usr/local/argstop/bin/argstop-shim canary
+
+FROM scratch
+COPY --from=builder /usr/local/argstop /usr/local/argstop

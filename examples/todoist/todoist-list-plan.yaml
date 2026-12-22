@@ -1,0 +1,11 @@
+name: todoist list plan declares Todoist API egress
+recipe: ../../recipes/todoist.yaml
+command: [todoist, list]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: read
+  network:
+    - api.todoist.com:443

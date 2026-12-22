@@ -1,0 +1,46 @@
+schema_version: https://argstop.dev/contract/v1
+tool: himalaya
+contract_version: 0.1.0
+commands:
+  envelope:
+    effect: read
+    reversible: 'yes'
+    plan:
+      mode: synthesized
+    net: []
+    filesystem:
+      read:
+      - /home/sandbox/.config/himalaya
+    credentials:
+      host_handles:
+      - himalaya-account
+    subprocesses:
+    - himalaya
+  message.send:
+    effect: write
+    reversible: partial
+    plan:
+      mode: synthesized
+    net: []
+    filesystem:
+      read:
+      - /home/sandbox/.config/himalaya
+    credentials:
+      host_handles:
+      - himalaya-account
+    subprocesses:
+    - himalaya
+  message.delete:
+    effect: delete
+    reversible: 'no'
+    plan:
+      mode: synthesized
+    net: []
+    filesystem:
+      read:
+      - /home/sandbox/.config/himalaya
+    credentials:
+      host_handles:
+      - himalaya-account
+    subprocesses:
+    - himalaya

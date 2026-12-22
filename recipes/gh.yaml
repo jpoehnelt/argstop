@@ -1,0 +1,518 @@
+schema_version: https://argstop.dev/contract/v1
+tool: gh
+contract_version: 0.1.0
+commands:
+  auth.status:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+    allowed_flags:
+    - -h
+    - --hostname
+    - -a
+    - --active
+    - --json
+    - -q
+    - --jq
+    - --template
+    - -t
+    - --show-token
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - -t
+        - --show-token
+      then:
+        effect: admin
+        reversible: 'no'
+        requires_confirmation: true
+  search:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  repo.view:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+    allowed_flags:
+    - --json
+    - -q
+    - --jq
+    - -t
+    - --template
+    - -w
+    - --web
+    - -b
+    - --branch
+    - -R
+    - --repo
+    inject:
+    - --json
+    - nameWithOwner
+  repo.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  repo.clone:
+    effect: write
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  repo.create:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  repo.delete:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  pr.view:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+    allowed_flags:
+    - --json
+    - -q
+    - --jq
+    - -t
+    - --template
+    - -w
+    - --web
+    - -c
+    - --comments
+    - -R
+    - --repo
+  pr.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  pr.diff:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  pr.checks:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  pr.status:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  pr.create:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  pr.edit:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  pr.comment:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  pr.review:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  pr.close:
+    effect: write
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  pr.merge:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  issue.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  issue.view:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+    allowed_flags:
+    - --json
+    - -q
+    - --jq
+    - -t
+    - --template
+    - -w
+    - --web
+    - -c
+    - --comments
+    - -R
+    - --repo
+  issue.create:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  issue.comment:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  issue.close:
+    effect: write
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  run.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  run.view:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  release.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  release.view:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  release.create:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+  api:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.github.com:443
+    - kind: static
+      endpoint: github.com:443
+    credentials:
+      env:
+      - GH_TOKEN
+      host_handles:
+      - github
+    allowed_flags:
+    - -H
+    - --header
+    - -q
+    - --jq
+    - -t
+    - --template
+    - --paginate
+    - --slurp
+    - -i
+    - --include
+    - --silent
+    - --cache
+    - --hostname
+    - --preview
+    - -X
+    - --method
+    - -f
+    - --raw-field
+    - -F
+    - --field
+    - --input
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - -X
+        - --method
+        value_in:
+        - DELETE
+      then:
+        effect: delete
+        reversible: 'no'
+        requires_confirmation: true
+    - when:
+        kind: flag
+        match_flags:
+        - -X
+        - --method
+        value_in:
+        - POST
+        - PUT
+        - PATCH
+      then:
+        effect: write
+        reversible: partial
+    - when:
+        kind: flag
+        match_flags:
+        - -f
+        - --raw-field
+        - -F
+        - --field
+        - --input
+      then:
+        effect: write
+        reversible: partial
+wrapper:
+  real_binary: gh
+  flags:
+  - flag: -R
+    scope: global
+    takes_value: true
+  - flag: --repo
+    scope: global
+    takes_value: true
+  env:
+    GH_PROMPT_DISABLED: '1'
+  errors:
+  - regex: not logged in|authentication required|HTTP 401|Bad credentials
+    code: auth_required
+    retryable: false
+    remediation: GH_TOKEN or GitHub credential provider not injected

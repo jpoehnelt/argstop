@@ -1,0 +1,65 @@
+name: Boundary Monitor
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  master-boundary-openshell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install verified OpenShell v0.1.13 CLI and Z3 prover
+        env:
+          OPENSHELL_VERSION: v0.1.13
+        run: |
+          mkdir -p "$HOME/.local/bin" /tmp/openshell
+          cd /tmp/openshell
+          curl -fsSLO "https://github.com/NVIDIA/OpenShell/releases/download/${OPENSHELL_VERSION}/openshell-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSLO "https://github.com/NVIDIA/OpenShell/releases/download/${OPENSHELL_VERSION}/openshell-checksums-sha256.txt"
+          curl -fsSLO "https://github.com/NVIDIA/OpenShell/releases/download/${OPENSHELL_VERSION}/openshell-prover-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSLO "https://github.com/NVIDIA/OpenShell/releases/download/${OPENSHELL_VERSION}/openshell-prover-checksums-sha256.txt"
+          grep 'x86_64-unknown-linux-musl' openshell-checksums-sha256.txt | sha256sum -c -
+          grep 'x86_64-unknown-linux-musl' openshell-prover-checksums-sha256.txt | sha256sum -c -
+          tar -xzf openshell-x86_64-unknown-linux-musl.tar.gz -C "$HOME/.local/bin"
+          tar -xzf openshell-prover-x86_64-unknown-linux-musl.tar.gz -C "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Build argstop and verify all 25 derived policies against org-boundary
+        run: |
+          cargo build --release
+          openshell policy lint policies/org-boundary.openshell.yaml
+          for p in examples/openshell-policy/*.openshell.yaml; do
+            openshell policy lint "$p"
+            out="$(openshell-prover check "$p" --boundary policies/org-boundary.openshell.yaml -o json)"
+            printf '%s\n' "$out" | grep -q '"result": "within_boundary"'
+          done
+
+  adversarial-container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run root-owned container adversarial and canary checks
+        run: ./tools/adversarial_e2e.sh
+
+  upstream-cli-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build and collect upstream CLI flag and binary drift report
+        run: |
+          cargo build --release
+          target/release/argstop contract drift --recipes recipes > drift-report.json
+          for tool in git ffmpeg gh curl kubectl todoist bw himalaya docker npm cargo terraform aws gcloud ssh rsync op stripe wrangler psql; do
+            target/release/argstop contract test "examples/${tool}"
+          done
+      - name: Upload drift report
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-drift-report
+          path: drift-report.json

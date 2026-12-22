@@ -1,0 +1,70 @@
+{
+  "id": "argstop",
+  "name": "argstop",
+  "version": "0.2.0",
+  "description": "Post-expansion CLI classification and Ed25519 approval webhook bridge for OpenClaw.",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "approvalSocket": {
+        "type": "string",
+        "description": "Path to the host argstop broker Unix socket."
+      },
+      "approvalMode": {
+        "type": "string",
+        "enum": ["shim-webhook", "openclaw-native"],
+        "default": "shim-webhook"
+      },
+      "autoApprove": {
+        "type": "string",
+        "enum": ["none", "local", "reversible", "all"],
+        "default": "none",
+        "description": "Auto-approve tier applied on the host broker/bridge without prompting."
+      },
+      "webhookHost": {
+        "type": "string",
+        "default": "127.0.0.1"
+      },
+      "webhookPort": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535,
+        "default": 8787
+      },
+      "webhookTokenEnv": {
+        "type": "string",
+        "default": "ARGSTOP_WEBHOOK_TOKEN"
+      },
+      "fallbackOnUnclassified": {
+        "type": "string",
+        "enum": ["defer_to_shim", "deny", "allow"],
+        "default": "defer_to_shim"
+      },
+      "manageBroker": {
+        "type": "boolean",
+        "default": false,
+        "description": "Start and stop a local argstop broker child process via OpenClaw registerService."
+      },
+      "brokerMode": {
+        "type": "string",
+        "enum": ["webhook", "macos-dialog", "interactive", "deny-all", "allow-all"],
+        "default": "webhook"
+      },
+      "sessionTtlSecs": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "description": "Optional broker cache TTL in seconds for allow-always decisions."
+      },
+      "argstopBin": {
+        "type": "string",
+        "default": "argstop"
+      },
+      "keyFile": {
+        "type": "string",
+        "description": "Optional Ed25519 private key file path for managed broker signing."
+      }
+    }
+  }
+}

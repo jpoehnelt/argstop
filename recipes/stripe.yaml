@@ -1,0 +1,219 @@
+schema_version: https://argstop.dev/contract/v1
+tool: stripe
+contract_version: 0.1.0
+commands:
+  status:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+  customers.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+  customers.retrieve:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+  charges.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+  events.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+  logs.tail:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+  listen:
+    effect: write
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+    rules:
+    - when:
+        kind: env_prefix
+        name: STRIPE_API_KEY
+        prefixes:
+        - sk_live_
+        - rk_live_
+      then:
+        requires_confirmation: true
+  trigger:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --live
+      then:
+        requires_confirmation: true
+    - when:
+        kind: env_prefix
+        name: STRIPE_API_KEY
+        prefixes:
+        - sk_live_
+        - rk_live_
+      then:
+        requires_confirmation: true
+  customers.create:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --live
+      then:
+        requires_confirmation: true
+    - when:
+        kind: env_prefix
+        name: STRIPE_API_KEY
+        prefixes:
+        - sk_live_
+        - rk_live_
+      then:
+        requires_confirmation: true
+  customers.update:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --live
+      then:
+        requires_confirmation: true
+    - when:
+        kind: env_prefix
+        name: STRIPE_API_KEY
+        prefixes:
+        - sk_live_
+        - rk_live_
+      then:
+        requires_confirmation: true
+  customers.delete:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+    rules:
+    - when:
+        kind: env_prefix
+        name: STRIPE_API_KEY
+        prefixes:
+        - sk_live_
+        - rk_live_
+      then:
+        requires_confirmation: true
+  products.delete:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.stripe.com:443
+    credentials:
+      env:
+      - STRIPE_API_KEY
+      host_handles:
+      - stripe
+    rules:
+    - when:
+        kind: env_prefix
+        name: STRIPE_API_KEY
+        prefixes:
+        - sk_live_
+        - rk_live_
+      then:
+        requires_confirmation: true
+wrapper:
+  real_binary: stripe
+  env:
+    STRIPE_CLI_TELEMETRY_OPTOUT: '1'
+    NO_COLOR: '1'
+  errors:
+  - regex: Invalid API Key|You must be logged in|Unauthorized|401
+    code: auth_required
+    retryable: false
+    remediation: STRIPE_API_KEY or Stripe login session not injected
+  - regex: Too Many Requests|rate limit|429
+    code: rate_limited
+    retryable: true
+    remediation: Stripe API rate limited the request

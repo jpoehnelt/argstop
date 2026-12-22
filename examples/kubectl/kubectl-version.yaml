@@ -1,0 +1,9 @@
+name: kubectl version is client-only and JSON
+recipe: ../../recipes/kubectl.yaml
+command: [kubectl, version]
+env:
+  AGENT_MODE: "1"
+skip_if_binary_missing: kubectl
+expect:
+  exit_code: 0
+  stdout_contains: clientVersion

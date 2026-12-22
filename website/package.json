@@ -1,0 +1,25 @@
+{
+  "name": "argstop-docs",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-content.mjs",
+    "assets": "node scripts/generate-assets.mjs",
+    "predev": "node scripts/sync-content.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/sync-content.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "verify": "node scripts/verify-site.mjs",
+    "audit:ui": "node scripts/audit-ui.mjs"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright": "^1.66.1"
+  }
+}

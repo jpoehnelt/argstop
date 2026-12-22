@@ -1,0 +1,14 @@
+name: himalaya message send declares write effect
+recipe: ../../recipes/himalaya.yaml
+command:
+- himalaya
+- message
+- send
+- draft.eml
+env:
+  AGENT_MODE: '1'
+  AGENT_PLAN: '1'
+expect:
+  exit_code: 0
+  effect: write
+  network: []

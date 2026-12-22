@@ -1,0 +1,131 @@
+schema_version: https://argstop.dev/contract/v1
+tool: npm
+contract_version: 0.1.0
+commands:
+  ls:
+    effect: read
+    reversible: 'yes'
+    net: []
+    inject:
+    - --json
+  view:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: registry.npmjs.org:443
+    inject:
+    - --json
+  outdated:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: registry.npmjs.org:443
+    inject:
+    - --json
+  audit:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: registry.npmjs.org:443
+    inject:
+    - --json
+  audit.fix:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net:
+    - kind: static
+      endpoint: registry.npmjs.org:443
+  test:
+    effect: write
+    reversible: partial
+    net: []
+  run:
+    effect: write
+    reversible: partial
+    net: []
+  ci:
+    effect: write
+    reversible: 'yes'
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net:
+    - kind: static
+      endpoint: registry.npmjs.org:443
+  install:
+    effect: write
+    reversible: 'yes'
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net:
+    - kind: static
+      endpoint: registry.npmjs.org:443
+  update:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net:
+    - kind: static
+      endpoint: registry.npmjs.org:443
+  uninstall:
+    effect: delete
+    reversible: 'yes'
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net: []
+  publish:
+    effect: write
+    reversible: 'no'
+    requires_confirmation: true
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net:
+    - kind: static
+      endpoint: registry.npmjs.org:443
+    credentials:
+      env:
+      - NPM_TOKEN
+      host_handles:
+      - npm
+  exec:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: registry.npmjs.org:443
+    inject:
+    - --yes
+wrapper:
+  real_binary: npm
+  env:
+    NO_COLOR: '1'
+    CI: 'true'
+    NPM_CONFIG_UPDATE_NOTIFIER: 'false'
+    NPM_CONFIG_FUND: 'false'
+  errors:
+  - regex: ENEEDAUTH|E401|Unable to authenticate|need auth
+    code: auth_required
+    retryable: false
+    remediation: NPM_TOKEN or npm registry credentials not injected
+  - regex: E429|Too Many Requests
+    code: rate_limited
+    retryable: true
+    remediation: npm registry rate limited the request

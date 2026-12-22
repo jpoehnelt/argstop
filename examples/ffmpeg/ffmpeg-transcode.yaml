@@ -1,0 +1,9 @@
+name: ffmpeg transcode runs promptless
+recipe: ../../recipes/ffmpeg.yaml
+command: [ffmpeg, -i, in.wav, out.wav]
+env:
+  AGENT_MODE: "1"
+fixture: ffmpeg_tiny_wav
+skip_if_binary_missing: ffmpeg
+expect:
+  exit_code: 0

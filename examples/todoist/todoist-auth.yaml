@@ -1,0 +1,12 @@
+name: todoist auth failure normalizes
+recipe: ../../recipes/todoist.yaml
+command: [todoist, list]
+env:
+  AGENT_MODE: "1"
+fixture: fake_todoist_auth_failure
+expect:
+  exit_code: 80
+  stderr_json:
+    code: auth_required
+    retryable: false
+    remediation: TODOIST_API_TOKEN or Todoist credential provider not injected

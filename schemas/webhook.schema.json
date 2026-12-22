@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://argstop.dev/webhook/v1",
+  "title": "Argstop Webhook v1",
+  "description": "Canonical request payload (with normalized approval card) and universal decision response for argstop broker --mode webhook.",
+  "oneOf": [
+    { "$ref": "#/$defs/WebhookRequest" },
+    { "$ref": "#/$defs/WebhookResponse" }
+  ],
+  "$defs": {
+    "ApprovalCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "summary",
+        "severity",
+        "tool",
+        "command",
+        "argv",
+        "effect",
+        "reversible",
+        "destructive",
+        "network",
+        "intent_sha256",
+        "nonce",
+        "ttl_ms"
+      ],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "tool": { "type": "string", "minLength": 1 },
+        "command": { "type": "string", "minLength": 1 },
+        "argv": { "type": "array", "items": { "type": "string" } },
+        "cwd": {},
+        "effect": { "type": "string", "enum": ["read", "write", "delete", "admin"] },
+        "reversible": { "type": "string", "enum": ["yes", "partial", "no"] },
+        "destructive": { "type": "boolean" },
+        "network": { "type": "array", "items": { "type": "string" } },
+        "intent_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "nonce": { "type": "string" },
+        "ttl_ms": { "type": "integer" }
+      }
+    },
+    "WebhookRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "intent", "intent_sha256", "nonce", "ttl_ms", "summary", "card"],
+      "properties": {
+        "v": { "const": 1 },
+        "intent": { "type": "object" },
+        "intent_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "nonce": { "type": "string" },
+        "ttl_ms": { "type": "integer" },
+        "summary": { "type": "string", "minLength": 1 },
+        "card": { "$ref": "#/$defs/ApprovalCard" }
+      }
+    },
+    "WebhookResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "approved": { "type": "boolean" },
+        "auto_approved": { "type": "boolean" },
+        "autoApproved": { "type": "boolean" },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "approve",
+            "allow-once",
+            "allow-always",
+            "auto_approve",
+            "deny",
+            "block",
+            "reject"
+          ]
+        },
+        "reason": { "type": "string" }
+      }
+    }
+  }
+}

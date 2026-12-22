@@ -1,0 +1,12 @@
+name: gh auth failure normalizes
+recipe: ../../recipes/gh.yaml
+command: [gh, repo, view, jpoehnelt/argstop]
+env:
+  AGENT_MODE: "1"
+fixture: fake_gh_auth_failure
+expect:
+  exit_code: 80
+  stderr_json:
+    code: auth_required
+    retryable: false
+    remediation: GH_TOKEN or GitHub credential provider not injected

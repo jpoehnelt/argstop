@@ -1,0 +1,10 @@
+name: rsync --delete escalates to delete and requires confirmation
+recipe: ../../recipes/rsync.yaml
+command: [rsync, -avz, --delete, ./dist/, deploy@web.example.com:/var/www/app/]
+env:
+  AGENT_MODE: "1"
+expect:
+  exit_code: 82
+  stderr_json:
+    code: confirmation_required
+    retryable: false

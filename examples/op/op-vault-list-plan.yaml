@@ -1,0 +1,11 @@
+name: op vault list plan declares 1Password egress
+recipe: ../../recipes/op.yaml
+command: [op, vault, list]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: read
+  network:
+    - my.1password.com:443

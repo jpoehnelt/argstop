@@ -1,0 +1,253 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  bazel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bazelbuild/setup-bazelisk@v3
+      - name: Bazel build (host, shim, clippy, release bundle)
+        run: bazel build //...
+      - name: Bazel test (unit suites, rustfmt, artifacts, boundary monitor, 20 conformance suites)
+        run: bazel test //...
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify minimal TCB dependencies of argstop-shim
+        run: |
+          tree="$(cargo tree --edges normal -p argstop-shim)"
+          printf '%s\n' "$tree"
+          for forbidden in unsafe-libyaml serde_yaml_ng hmac clap; do
+            if printf '%s\n' "$tree" | grep -q "$forbidden"; then
+              echo "TCB violation: $forbidden found in argstop-shim runtime dependency tree" >&2
+              exit 1
+            fi
+          done
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: Verify native clap and typer adapters
+        run: |
+          cargo run -p argstop-clap --bin demo_cli -- --argstop-contract > /tmp/repo-cli.contract.yaml
+          cargo run -- contract lint /tmp/repo-cli.contract.yaml
+          cargo run -- contract schema contract --validate /tmp/repo-cli.contract.yaml
+          python3 -m unittest discover -s examples/frameworks/typer
+          cargo build -p argstop -p argstop-shim
+          node --test examples/claws/node/test_client.mjs
+          node --test examples/claws/openclaw/test_plugin.mjs
+          (cd examples/claws/openclaw && npm pack --dry-run)
+          python3 -m unittest discover -s examples/claws/hermes
+          python3 -m unittest discover -s examples/claws/nemoclaw
+          python3 -c 'import tomllib, pathlib; d = tomllib.loads(pathlib.Path("examples/claws/hermes/pyproject.toml").read_text()); assert d["project"]["entry-points"]["hermes_agent.plugins"]["argstop"] == "argstop_hermes:register"'
+          python3 -c 'import json, pathlib; p = json.loads(pathlib.Path("examples/claws/antigravity/plugin.json").read_text()); h = json.loads(pathlib.Path("examples/claws/antigravity/hooks.json").read_text()); assert p["name"] == "argstop" and "PreToolUse" in h["argstop-cli-guard"]'
+      - name: Boot canary and intent escalation self-test
+        run: |
+          cargo run -p argstop-shim -- canary
+          cargo run -- shim canary
+          ./tools/check_intent_escalation.sh --self-test target/debug/argstop
+      - name: Validate bundled contracts and manifests
+        run: |
+          for tool in git ffmpeg gh curl kubectl todoist bw himalaya docker npm cargo terraform aws gcloud ssh rsync op stripe wrangler psql; do
+            cargo run -- contract lint "recipes/${tool}.yaml"
+          done
+          cargo run -- contract lint examples/manifests/gh.manifest.yaml
+          cargo run -- contract lint examples/manifests/git.manifest.yaml
+          cargo run -- contract lint examples/manifests/bw.manifest.yaml
+          cargo run -- contract lint examples/manifests/himalaya.manifest.yaml
+      - name: Print and validate bundled JSON schemas
+        run: |
+          cargo run -- contract schema contract > /tmp/contract.schema.json
+          cargo run -- contract schema intent > /tmp/intent.schema.json
+          cargo run -- contract schema dsse > /tmp/dsse.schema.json
+          cargo run -- contract schema attestation > /tmp/attestation.schema.json
+          cargo run -- contract schema webhook > /tmp/webhook.schema.json
+          for tool in git ffmpeg gh curl kubectl todoist bw himalaya docker npm cargo terraform aws gcloud ssh rsync op stripe wrangler psql; do
+            cargo run -- contract schema contract --validate "recipes/${tool}.yaml"
+          done
+          for manifest in gh git bw himalaya; do
+            cargo run -- contract schema contract --validate "examples/manifests/${manifest}.manifest.yaml"
+          done
+          cargo run -- contract schema intent --validate examples/attestation-events/git-push-intent.json
+          cargo run -- contract schema dsse --validate examples/attestation-events/git-push-intent.dsse.json
+          cargo run -- contract schema attestation --validate examples/attestation-events/git-push-match.json
+          cargo run -- contract schema webhook --validate examples/attestation-events/git-push-webhook.json
+      - name: README command smoke
+        run: |
+          cargo run -- contract lint recipes/git.yaml
+          AGENT_MODE=1 cargo run -- run --contract recipes/git.yaml -- git status
+          tmp="$(mktemp -d)"
+          git init "$tmp/repo"
+          git init --bare "$tmp/remote.git"
+          git -C "$tmp/repo" config user.name Argstop
+          git -C "$tmp/repo" config user.email argstop@example.invalid
+          printf 'fixture\n' > "$tmp/repo/README.md"
+          git -C "$tmp/repo" add README.md
+          git -C "$tmp/repo" commit -m fixture
+          git -C "$tmp/repo" remote add origin "$tmp/remote.git"
+          (
+            cd "$tmp/repo"
+            AGENT_MODE=1 cargo run --manifest-path "$GITHUB_WORKSPACE/Cargo.toml" -- plan --contract "$GITHUB_WORKSPACE/recipes/git.yaml" -- git push origin HEAD
+          )
+          cargo run -- policy derive recipes/git.yaml > /tmp/readme.git.openshell.yaml
+          cargo run -- contract test examples/git
+          cargo run -- classify --recipes recipes -- gh repo delete org/repo | grep -q '"destructiveHint": true'
+          cargo run -- contract digest git | grep -q '"sha256"'
+          cargo run -- attest keygen --key-id ci-ed --out-dir "$tmp/keys"
+          cargo run -- attest sign --key-id ci-ed --key-file "$tmp/keys/ci-ed.ed25519.key" examples/attestation-events/git-push-intent.json > "$tmp/intent.dsse.json"
+          cargo run -- attest verify --public-key "$tmp/keys/ci-ed.ed25519.pub" "$tmp/intent.dsse.json"
+      - name: Verify DSSE attestation commands
+        run: |
+          cargo run -- attest verify --public-key examples/attestation-events/example.ed25519.pub examples/attestation-events/git-push-intent.dsse.json
+          cargo run -- attest check --intent examples/attestation-events/git-push-intent.json --observed examples/attestation-events/git-push-observed.json > /tmp/git-push-match.json
+          diff -u examples/attestation-events/git-push-match.json /tmp/git-push-match.json
+          cargo run -- attest check --intent examples/attestation-events/git-push-intent.dsse.json --public-key examples/attestation-events/example.ed25519.pub --observed examples/attestation-events/git-push-observed.json > /tmp/git-push-dsse-match.json
+          diff -u examples/attestation-events/git-push-match.json /tmp/git-push-dsse-match.json
+      - name: Conformance
+        run: |
+          for tool in git ffmpeg gh curl kubectl todoist bw himalaya docker npm cargo terraform aws gcloud ssh rsync op stripe wrangler psql; do
+            cargo run -- contract test "examples/${tool}"
+          done
+
+  openshell:
+    runs-on: ubuntu-latest
+    needs: [bazel, rust]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install verified OpenShell v0.1.13 CLI and Z3 prover
+        env:
+          OPENSHELL_VERSION: v0.1.13
+        run: |
+          mkdir -p "$HOME/.local/bin" /tmp/openshell
+          cd /tmp/openshell
+          curl -fsSLO "https://github.com/NVIDIA/OpenShell/releases/download/${OPENSHELL_VERSION}/openshell-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSLO "https://github.com/NVIDIA/OpenShell/releases/download/${OPENSHELL_VERSION}/openshell-checksums-sha256.txt"
+          curl -fsSLO "https://github.com/NVIDIA/OpenShell/releases/download/${OPENSHELL_VERSION}/openshell-prover-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSLO "https://github.com/NVIDIA/OpenShell/releases/download/${OPENSHELL_VERSION}/openshell-prover-checksums-sha256.txt"
+          grep 'x86_64-unknown-linux-musl' openshell-checksums-sha256.txt | sha256sum -c -
+          grep 'x86_64-unknown-linux-musl' openshell-prover-checksums-sha256.txt | sha256sum -c -
+          tar -xzf openshell-x86_64-unknown-linux-musl.tar.gz -C "$HOME/.local/bin"
+          tar -xzf openshell-prover-x86_64-unknown-linux-musl.tar.gz -C "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Verify OpenShell CLI and prover are available
+        run: |
+          openshell --version
+          openshell policy lint --help
+          openshell-prover --version
+          openshell-prover check --help
+      - name: Build argstop
+        run: cargo build
+      - name: Derive OpenShell policies
+        run: |
+          for tool in git ffmpeg gh curl kubectl todoist bw himalaya docker npm cargo terraform aws gcloud ssh rsync op stripe wrangler psql; do
+            cargo run -- policy derive "recipes/${tool}.yaml" > "${tool}.openshell.yaml"
+          done
+          for manifest in gh git bw himalaya; do
+            cargo run -- policy derive "examples/manifests/${manifest}.manifest.yaml" > "${manifest}-manifest.openshell.yaml"
+          done
+          cargo run -- policy admit examples/attestation-events/git-push-intent.json > git-push-intent.openshell.yaml
+          cargo run -- policy derive --target openshell --tools git,gh,kubectl --approval-socket /run/argstop/approval.sock > nemoclaw-blueprint.openshell.yaml
+      - name: Compare committed OpenShell examples
+        run: |
+          for tool in git ffmpeg gh curl kubectl todoist bw himalaya docker npm cargo terraform aws gcloud ssh rsync op stripe wrangler psql; do
+            diff -u "examples/openshell-policy/${tool}.openshell.yaml" "${tool}.openshell.yaml"
+          done
+          for manifest in gh git bw himalaya; do
+            diff -u "examples/openshell-policy/${manifest}-manifest.openshell.yaml" "${manifest}-manifest.openshell.yaml"
+          done
+          diff -u examples/openshell-policy/git-push-intent.openshell.yaml git-push-intent.openshell.yaml
+          diff -u examples/claws/nemoclaw/blueprint.openshell.yaml nemoclaw-blueprint.openshell.yaml
+      - name: Lint and Z3-prove OpenShell policies against master boundary
+        run: |
+          openshell policy lint policies/org-boundary.openshell.yaml
+          for tool in git ffmpeg gh curl kubectl todoist bw himalaya docker npm cargo terraform aws gcloud ssh rsync op stripe wrangler psql; do
+            openshell policy lint "${tool}.openshell.yaml"
+            out="$(openshell-prover check "${tool}.openshell.yaml" --boundary policies/org-boundary.openshell.yaml -o json)"
+            printf '%s\n' "$out" | grep -q '"result": "within_boundary"'
+          done
+          for manifest in gh git bw himalaya; do
+            openshell policy lint "${manifest}-manifest.openshell.yaml"
+            out="$(openshell-prover check "${manifest}-manifest.openshell.yaml" --boundary policies/org-boundary.openshell.yaml -o json)"
+            printf '%s\n' "$out" | grep -q '"result": "within_boundary"'
+          done
+          openshell policy lint git-push-intent.openshell.yaml
+          out="$(openshell-prover check git-push-intent.openshell.yaml --boundary policies/org-boundary.openshell.yaml -o json)"
+          printf '%s\n' "$out" | grep -q '"result": "within_boundary"'
+          openshell policy lint nemoclaw-blueprint.openshell.yaml
+          out="$(openshell-prover check nemoclaw-blueprint.openshell.yaml --boundary policies/org-boundary.openshell.yaml -o json)"
+          printf '%s\n' "$out" | grep -q '"result": "within_boundary"'
+          sed 's/^network_policies: {}$/network_policies:/' git.openshell.yaml > /tmp/evil-boundary-candidate.yaml
+          cat >> /tmp/evil-boundary-candidate.yaml <<'EOF'
+            evil_exfil:
+              name: evil_exfil
+              endpoints:
+                - host: evil.example.com
+                  port: 443
+              binaries:
+                - path: /usr/bin/git
+          EOF
+          set +e
+          neg_out="$(openshell-prover check /tmp/evil-boundary-candidate.yaml --boundary policies/org-boundary.openshell.yaml -o json)"
+          NEG_RC=$?
+          set -e
+          test "$NEG_RC" -eq 1
+          printf '%s\n' "$neg_out" | grep -q '"result": "exceeds_boundary"'
+      - name: Sign OpenShell policies with Ed25519 DSSE
+        run: |
+          tmp_keys="$(mktemp -d)"
+          cargo run -- attest keygen --key-id ci-policy --out-dir "$tmp_keys"
+          for tool in git ffmpeg gh curl kubectl todoist bw himalaya docker npm cargo terraform aws gcloud ssh rsync op stripe wrangler psql; do
+            cargo run -- attest sign --key-id ci-policy --key-file "$tmp_keys/ci-policy.ed25519.key" --payload-type openshell.policy.v1 "${tool}.openshell.yaml" > "${tool}.openshell.dsse.json"
+            cargo run -- attest verify --public-key "$tmp_keys/ci-policy.ed25519.pub" "${tool}.openshell.dsse.json"
+          done
+          for manifest in gh git bw himalaya; do
+            cargo run -- attest sign --key-id ci-policy --key-file "$tmp_keys/ci-policy.ed25519.key" --payload-type openshell.policy.v1 "${manifest}-manifest.openshell.yaml" > "${manifest}-manifest.openshell.dsse.json"
+            cargo run -- attest verify --public-key "$tmp_keys/ci-policy.ed25519.pub" "${manifest}-manifest.openshell.dsse.json"
+          done
+          cargo run -- attest sign --key-id ci-policy --key-file "$tmp_keys/ci-policy.ed25519.key" --payload-type openshell.policy.v1 git-push-intent.openshell.yaml > git-push-intent.openshell.dsse.json
+          cargo run -- attest verify --public-key "$tmp_keys/ci-policy.ed25519.pub" git-push-intent.openshell.dsse.json
+          cargo run -- attest sign --key-id ci-policy --key-file "$tmp_keys/ci-policy.ed25519.key" --payload-type openshell.policy.v1 nemoclaw-blueprint.openshell.yaml > nemoclaw-blueprint.openshell.dsse.json
+          cargo run -- attest verify --public-key "$tmp_keys/ci-policy.ed25519.pub" nemoclaw-blueprint.openshell.dsse.json
+      - name: Upload derived OpenShell policy
+        uses: actions/upload-artifact@v4
+        with:
+          name: openshell-policies
+          path: |
+            *.openshell.yaml
+            *.openshell.dsse.json
+
+  adversarial-sandbox:
+    runs-on: ubuntu-latest
+    needs: [bazel, rust]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run root-owned Linux container adversarial E2E
+        run: ./tools/adversarial_e2e.sh
+      - name: Verify scratch OCI shim layer build
+        run: |
+          tmp="$(mktemp -d)"
+          e2e_cid="$(docker create argstop-adversarial-e2e:local)"
+          layer_cid=""
+          trap '[ -n "$layer_cid" ] && docker rm -f "$layer_cid" >/dev/null 2>&1 || true; [ -n "$e2e_cid" ] && docker rm -f "$e2e_cid" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          docker cp "$e2e_cid:/usr/local/bin/argstop-shim" "$tmp/argstop-shim"
+          docker build -f examples/claws/nemoclaw/Dockerfile.shim-layer -t argstop-shim-layer:ci "$tmp"
+          layer_cid="$(docker create argstop-shim-layer:ci /usr/local/argstop/bin/argstop-shim)"
+          docker export "$layer_cid" | tar -t | grep -q 'usr/local/argstop/shims/git$'

@@ -1,0 +1,8 @@
+{
+  "processes": ["git"],
+  "network": ["github.com:443"],
+  "filesystem": {
+    "read": [".git/config"],
+    "write": [".git/refs"]
+  }
+}

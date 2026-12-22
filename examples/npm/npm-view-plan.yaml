@@ -1,0 +1,11 @@
+name: npm view plan declares registry egress
+recipe: ../../recipes/npm.yaml
+command: [npm, view, typescript]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: read
+  network:
+    - registry.npmjs.org:443

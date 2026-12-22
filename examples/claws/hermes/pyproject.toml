@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "argstop-hermes"
+version = "0.2.0"
+description = "Post-expansion CLI classification, HostSandbox, and Ed25519 approval bridge for Hermes Agent."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = []
+
+[project.entry-points."hermes_agent.plugins"]
+argstop = "argstop_hermes:register"
+
+[tool.setuptools]
+py-modules = ["argstop_hermes"]

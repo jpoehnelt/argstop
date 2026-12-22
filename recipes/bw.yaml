@@ -1,0 +1,107 @@
+schema_version: https://argstop.dev/contract/v1
+tool: bw
+contract_version: 0.1.0
+commands:
+  list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.bitwarden.com:443
+    - kind: static
+      endpoint: identity.bitwarden.com:443
+    credentials:
+      env:
+      - BW_SESSION
+      host_handles:
+      - bitwarden
+  get:
+    effect: admin
+    reversible: 'yes'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.bitwarden.com:443
+    - kind: static
+      endpoint: identity.bitwarden.com:443
+    credentials:
+      env:
+      - BW_SESSION
+      host_handles:
+      - bitwarden
+  sync:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.bitwarden.com:443
+    - kind: static
+      endpoint: identity.bitwarden.com:443
+    credentials:
+      env:
+      - BW_SESSION
+      host_handles:
+      - bitwarden
+  create:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.bitwarden.com:443
+    - kind: static
+      endpoint: identity.bitwarden.com:443
+    credentials:
+      env:
+      - BW_SESSION
+      host_handles:
+      - bitwarden
+  edit:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.bitwarden.com:443
+    - kind: static
+      endpoint: identity.bitwarden.com:443
+    credentials:
+      env:
+      - BW_SESSION
+      host_handles:
+      - bitwarden
+  delete:
+    effect: delete
+    reversible: partial
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.bitwarden.com:443
+    - kind: static
+      endpoint: identity.bitwarden.com:443
+    credentials:
+      env:
+      - BW_SESSION
+      host_handles:
+      - bitwarden
+  unlock:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      env:
+      - BW_PASSWORD
+      host_handles:
+      - bitwarden
+wrapper:
+  real_binary: bw
+  env:
+    BW_NOINTERACTION: 'true'
+  errors:
+  - regex: Vault is locked|You are not logged in|not logged in|not authenticated|Invalid master password|Unauthorized
+    code: auth_required
+    retryable: false
+    remediation: BW_SESSION or Bitwarden credential provider not injected
+  - regex: Too Many Requests|rate limit|rate limited
+    code: rate_limited
+    retryable: true
+    remediation: Bitwarden service rate limited the request

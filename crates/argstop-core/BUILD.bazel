@@ -1,0 +1,48 @@
+load("@crates//:defs.bzl", "all_crate_deps")
+load("@rules_rust//cargo:defs.bzl", "cargo_build_script")
+load("@rules_rust//rust:defs.bzl", "rust_clippy", "rust_library", "rust_test", "rustfmt_test")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["Cargo.toml"])
+
+cargo_build_script(
+    name = "build_script",
+    srcs = ["build.rs"],
+    data = ["//:recipe_files"],
+    edition = "2024",
+    deps = all_crate_deps(build = True),
+)
+
+rust_library(
+    name = "argstop_core",
+    srcs = glob(["src/*.rs"]),
+    crate_name = "argstop_core",
+    edition = "2024",
+    version = "0.2.0",
+    deps = [":build_script"] + all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "argstop_core_test",
+    size = "small",
+    crate = ":argstop_core",
+)
+
+rust_clippy(
+    name = "clippy",
+    testonly = True,
+    deps = [
+        ":argstop_core",
+        ":argstop_core_test",
+    ],
+)
+
+rustfmt_test(
+    name = "rustfmt_test",
+    size = "small",
+    targets = [
+        ":argstop_core",
+        ":argstop_core_test",
+    ],
+)

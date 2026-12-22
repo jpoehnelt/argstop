@@ -1,0 +1,12 @@
+[package]
+name = "argstop-shim"
+version = "0.2.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Minimal pure-safe-Rust sandbox shim binary for argstop."
+repository = "https://github.com/jpoehnelt/argstop"
+
+[dependencies]
+argstop-core = { path = "../argstop-core" }
+anyhow = "1.0.105"
+serde_json = "1.0.157"

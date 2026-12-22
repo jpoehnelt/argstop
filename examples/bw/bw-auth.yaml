@@ -1,0 +1,12 @@
+name: bw auth failure normalizes
+recipe: ../../recipes/bw.yaml
+command: [bw, list, items]
+env:
+  AGENT_MODE: "1"
+fixture: fake_bw_auth_failure
+expect:
+  exit_code: 80
+  stderr_json:
+    code: auth_required
+    retryable: false
+    remediation: BW_SESSION or Bitwarden credential provider not injected

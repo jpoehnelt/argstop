@@ -1,0 +1,135 @@
+schema_version: https://argstop.dev/contract/v1
+tool: docker
+contract_version: 0.1.0
+commands:
+  ps:
+    effect: read
+    reversible: 'yes'
+    net: []
+  images:
+    effect: read
+    reversible: 'yes'
+    net: []
+  logs:
+    effect: read
+    reversible: 'yes'
+    net: []
+  inspect:
+    effect: read
+    reversible: 'yes'
+    net: []
+  version:
+    effect: read
+    reversible: 'yes'
+    net: []
+  info:
+    effect: read
+    reversible: 'yes'
+    net: []
+  stats:
+    effect: read
+    reversible: 'yes'
+    net: []
+    inject:
+    - --no-stream
+  build:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: registry-1.docker.io:443
+    - kind: static
+      endpoint: auth.docker.io:443
+  pull:
+    effect: write
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: registry-1.docker.io:443
+    - kind: static
+      endpoint: auth.docker.io:443
+  push:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: registry-1.docker.io:443
+    - kind: static
+      endpoint: auth.docker.io:443
+    credentials:
+      host_handles:
+      - docker-credential
+  run:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net: []
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --privileged
+        - --pid
+        - --network
+      then:
+        effect: admin
+        reversible: 'no'
+        requires_confirmation: true
+  exec:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+  stop:
+    effect: write
+    reversible: 'yes'
+    net: []
+  rm:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+  rmi:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+  system.prune:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    inject:
+    - --force
+wrapper:
+  real_binary: docker
+  flags:
+  - flag: --context
+    scope: global
+    takes_value: true
+  - flag: -H
+    scope: global
+    takes_value: true
+  - flag: --host
+    scope: global
+    takes_value: true
+  - flag: -f
+    takes_value: true
+    scope: global
+  env:
+    DOCKER_CLI_HINTS: 'false'
+    NO_COLOR: '1'
+  errors:
+  - regex: 'unauthorized|authentication required|denied: requested access'
+    code: auth_required
+    retryable: false
+    remediation: Docker registry credentials not injected
+  - regex: permission denied|Cannot connect to the Docker daemon
+    code: policy_denied
+    retryable: false
+    remediation: Docker daemon socket is unavailable or denied by sandbox policy
+  - regex: toomanyrequests|You have reached your pull rate limit
+    code: rate_limited
+    retryable: true
+    remediation: Docker Hub rate limit reached

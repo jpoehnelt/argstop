@@ -1,0 +1,31 @@
+{
+  "name": "@argstop/openclaw-plugin",
+  "version": "0.2.0",
+  "private": false,
+  "license": "Apache-2.0",
+  "description": "Post-expansion CLI classification and Ed25519 approval webhook bridge for OpenClaw.",
+  "type": "module",
+  "homepage": "https://jpoehnelt.github.io/argstop/guides/openclaw/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jpoehnelt/argstop.git",
+    "directory": "examples/claws/openclaw"
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "argstop",
+    "security"
+  ],
+  "files": [
+    "openclaw.plugin.json",
+    "plugin.mjs",
+    "webhook_approver.mjs",
+    "README.md"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./plugin.mjs"
+    ]
+  }
+}

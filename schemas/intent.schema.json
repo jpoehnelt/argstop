@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://argstop.dev/schemas/intent.schema.json",
+  "title": "Argstop Plan Intent v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "tool",
+    "command",
+    "effect",
+    "reversible",
+    "idempotent",
+    "argv",
+    "argv_hash",
+    "env_hash",
+    "credentials",
+    "credential_hash",
+    "state_fingerprint",
+    "network",
+    "token"
+  ],
+  "properties": {
+    "schema_version": { "const": "https://argstop.dev/intent/v1" },
+    "tool": { "type": "string" },
+    "command": { "type": "string" },
+    "effect": { "enum": ["read", "write", "delete", "admin"] },
+    "reversible": { "enum": ["yes", "no", "partial"] },
+    "idempotent": { "type": "boolean" },
+    "annotations": {
+      "type": "object",
+      "required": ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"],
+      "properties": {
+        "readOnlyHint": { "type": "boolean" },
+        "destructiveHint": { "type": "boolean" },
+        "idempotentHint": { "type": "boolean" },
+        "openWorldHint": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "binary": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "additionalProperties": false
+    },
+    "argv": { "type": "array", "items": { "type": "string" } },
+    "argv_hash": { "type": "string" },
+    "env_hash": { "type": "string" },
+    "credentials": {
+      "type": "object",
+      "properties": {
+        "env": { "type": "array", "items": { "type": "string" } },
+        "host_handles": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "credential_hash": { "type": "string" },
+    "state_fingerprint": { "type": "string" },
+    "stdin_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "network": { "type": "array", "items": { "type": "string" } },
+    "subprocesses": { "type": "array", "items": { "type": "string" } },
+    "cwd": { "type": "string" },
+    "actor": {
+      "type": "object",
+      "properties": {
+        "agent_id": { "type": "string" },
+        "session_id": { "type": "string" },
+        "parent_intent_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "token": { "type": "string" },
+    "evidence": { "type": "string" }
+  },
+  "additionalProperties": false
+}

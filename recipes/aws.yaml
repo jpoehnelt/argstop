@@ -1,0 +1,149 @@
+schema_version: https://argstop.dev/contract/v1
+tool: aws
+contract_version: 0.1.0
+commands:
+  sts.get-caller-identity:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      env:
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      host_handles:
+      - aws
+    inject:
+    - --output
+    - json
+  s3.ls:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      env:
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      host_handles:
+      - aws
+  s3.cp:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dryrun
+    net: []
+    credentials:
+      env:
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      host_handles:
+      - aws
+  s3.sync:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dryrun
+    net: []
+    credentials:
+      env:
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      host_handles:
+      - aws
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --delete
+      then:
+        effect: delete
+        reversible: 'no'
+        requires_confirmation: true
+  s3.rm:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    plan:
+      mode: native
+      args:
+      - --dryrun
+    net: []
+    credentials:
+      env:
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      host_handles:
+      - aws
+  ec2.describe-instances:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      env:
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      host_handles:
+      - aws
+    inject:
+    - --output
+    - json
+  logs.tail:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      env:
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      host_handles:
+      - aws
+  iam:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      env:
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_SESSION_TOKEN
+      host_handles:
+      - aws
+    inject:
+    - --output
+    - json
+wrapper:
+  real_binary: aws
+  flags:
+  - flag: --profile
+    scope: global
+    takes_value: true
+  - flag: --region
+    scope: global
+    takes_value: true
+  env:
+    AWS_PAGER: ''
+    AWS_CLI_AUTO_PROMPT: 'off'
+  errors:
+  - regex: Unable to locate credentials|ExpiredToken|InvalidClientTokenId|SignatureDoesNotMatch
+    code: auth_required
+    retryable: false
+    remediation: AWS credentials not injected
+  - regex: AccessDenied|UnauthorizedOperation
+    code: policy_denied
+    retryable: false
+    remediation: IAM policy denied the requested AWS operation
+  - regex: Throttling|Rate exceeded|RequestLimitExceeded
+    code: rate_limited
+    retryable: true
+    remediation: AWS API throttled the request

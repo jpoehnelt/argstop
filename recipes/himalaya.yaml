@@ -1,0 +1,189 @@
+schema_version: https://argstop.dev/contract/v1
+tool: himalaya
+contract_version: 0.1.0
+defaults:
+  state_probes:
+  - state_0
+probes:
+  state_0:
+    kind: file_hash
+    paths:
+    - ${env:HIMALAYA_CONFIG}
+    - ${env:XDG_CONFIG_HOME}/himalaya/config.toml
+    - ${env:HOME}/.config/himalaya/config.toml
+    mode: all
+commands:
+  mailbox.list:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  mailbox.create:
+    effect: write
+    reversible: partial
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  mailbox.delete:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  envelope:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  message:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  message.read:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  message.send:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  message.add:
+    effect: write
+    reversible: partial
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  message.copy:
+    effect: write
+    reversible: partial
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  message.move:
+    effect: write
+    reversible: partial
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  message.delete:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  flag:
+    effect: write
+    reversible: partial
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  attachment:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  attachment.download:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  account:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+  imap:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  jmap:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  gmail:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  msgraph:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  smtp:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+  maildir:
+    effect: write
+    reversible: partial
+    net: []
+  default:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - himalaya-account
+wrapper:
+  real_binary: himalaya
+  env:
+    NO_COLOR: '1'
+  errors:
+  - regex: not authenticated|authentication failed|invalid credentials|login failed|Unauthorized|No
+      configured account|missing account|configuration
+    code: auth_required
+    retryable: false
+    remediation: mail account credentials or Himalaya config not injected
+  - regex: Too Many Requests|rate limit|rate limited|temporarily unavailable
+    code: rate_limited
+    retryable: true
+    remediation: mail provider rate limited the request

@@ -1,0 +1,39 @@
+schema_version: https://argstop.dev/contract/v1
+tool: bw
+contract_version: 0.1.0
+commands:
+  get:
+    effect: admin
+    reversible: 'yes'
+    requires_confirmation: true
+    plan:
+      mode: synthesized
+    net:
+    - kind: static
+      endpoint: api.bitwarden.com:443
+    - kind: static
+      endpoint: identity.bitwarden.com:443
+    credentials:
+      env:
+      - BW_SESSION
+      host_handles:
+      - bitwarden
+    subprocesses:
+    - bw
+  delete:
+    effect: delete
+    reversible: partial
+    plan:
+      mode: synthesized
+    net:
+    - kind: static
+      endpoint: api.bitwarden.com:443
+    - kind: static
+      endpoint: identity.bitwarden.com:443
+    credentials:
+      env:
+      - BW_SESSION
+      host_handles:
+      - bitwarden
+    subprocesses:
+    - bw

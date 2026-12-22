@@ -1,0 +1,10 @@
+name: docker rm requires confirmation
+recipe: ../../recipes/docker.yaml
+command: [docker, rm, container-1]
+env:
+  AGENT_MODE: "1"
+expect:
+  exit_code: 82
+  stderr_json:
+    code: confirmation_required
+    retryable: false

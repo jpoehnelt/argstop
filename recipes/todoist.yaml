@@ -1,0 +1,74 @@
+schema_version: https://argstop.dev/contract/v1
+tool: todoist
+contract_version: 0.1.0
+commands:
+  list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.todoist.com:443
+    credentials:
+      env:
+      - TODOIST_API_TOKEN
+      host_handles:
+      - todoist
+  show:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: api.todoist.com:443
+    credentials:
+      env:
+      - TODOIST_API_TOKEN
+      host_handles:
+      - todoist
+  add:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.todoist.com:443
+    credentials:
+      env:
+      - TODOIST_API_TOKEN
+      host_handles:
+      - todoist
+  close:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: api.todoist.com:443
+    credentials:
+      env:
+      - TODOIST_API_TOKEN
+      host_handles:
+      - todoist
+  delete:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: api.todoist.com:443
+    credentials:
+      env:
+      - TODOIST_API_TOKEN
+      host_handles:
+      - todoist
+wrapper:
+  real_binary: todoist
+  env:
+    NO_COLOR: '1'
+  errors:
+  - regex: not authenticated|Not authenticated|Missing API token|Unauthorized|HTTP
+      401|Forbidden
+    code: auth_required
+    retryable: false
+    remediation: TODOIST_API_TOKEN or Todoist credential provider not injected
+  - regex: Too Many Requests|rate limit|rate limited
+    code: rate_limited
+    retryable: true
+    remediation: Todoist API rate limited the request

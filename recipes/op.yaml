@@ -1,0 +1,145 @@
+schema_version: https://argstop.dev/contract/v1
+tool: op
+contract_version: 0.1.0
+commands:
+  whoami:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: my.1password.com:443
+    credentials:
+      env:
+      - OP_SERVICE_ACCOUNT_TOKEN
+      host_handles:
+      - 1password
+    inject:
+    - --format=json
+  account.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: my.1password.com:443
+    credentials:
+      env:
+      - OP_SERVICE_ACCOUNT_TOKEN
+      host_handles:
+      - 1password
+    inject:
+    - --format=json
+  vault.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: my.1password.com:443
+    credentials:
+      env:
+      - OP_SERVICE_ACCOUNT_TOKEN
+      host_handles:
+      - 1password
+    inject:
+    - --format=json
+  item.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: my.1password.com:443
+    credentials:
+      env:
+      - OP_SERVICE_ACCOUNT_TOKEN
+      host_handles:
+      - 1password
+    inject:
+    - --format=json
+  item.get:
+    effect: admin
+    reversible: 'yes'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: my.1password.com:443
+    credentials:
+      env:
+      - OP_SERVICE_ACCOUNT_TOKEN
+      host_handles:
+      - 1password
+    inject:
+    - --format=json
+  read:
+    effect: admin
+    reversible: 'yes'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: my.1password.com:443
+    credentials:
+      env:
+      - OP_SERVICE_ACCOUNT_TOKEN
+      host_handles:
+      - 1password
+  item.create:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: my.1password.com:443
+    credentials:
+      env:
+      - OP_SERVICE_ACCOUNT_TOKEN
+      host_handles:
+      - 1password
+    inject:
+    - --format=json
+  item.edit:
+    effect: write
+    reversible: partial
+    net:
+    - kind: static
+      endpoint: my.1password.com:443
+    credentials:
+      env:
+      - OP_SERVICE_ACCOUNT_TOKEN
+      host_handles:
+      - 1password
+    inject:
+    - --format=json
+  item.delete:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: my.1password.com:443
+    credentials:
+      env:
+      - OP_SERVICE_ACCOUNT_TOKEN
+      host_handles:
+      - 1password
+  run:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: my.1password.com:443
+    credentials:
+      env:
+      - OP_SERVICE_ACCOUNT_TOKEN
+      host_handles:
+      - 1password
+wrapper:
+  real_binary: op
+  env:
+    OP_FORMAT: json
+  errors:
+  - regex: You are not currently signed in|sign in|authentication|invalid token
+    code: auth_required
+    retryable: false
+    remediation: OP_SERVICE_ACCOUNT_TOKEN or 1Password session not injected
+  - regex: rate limit|Too Many Requests
+    code: rate_limited
+    retryable: true
+    remediation: 1Password API rate limited the request

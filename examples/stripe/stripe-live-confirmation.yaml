@@ -1,0 +1,10 @@
+name: stripe live create requires confirmation
+recipe: ../../recipes/stripe.yaml
+command: [stripe, customers, create, --live, --email, test@example.com]
+env:
+  AGENT_MODE: "1"
+expect:
+  exit_code: 82
+  stderr_json:
+    code: confirmation_required
+    retryable: false

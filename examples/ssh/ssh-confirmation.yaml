@@ -1,0 +1,10 @@
+name: ssh requires confirmation before execution
+recipe: ../../recipes/ssh.yaml
+command: [ssh, ssh://ops@prod.example.com, uname, -a]
+env:
+  AGENT_MODE: "1"
+expect:
+  exit_code: 82
+  stderr_json:
+    code: confirmation_required
+    retryable: false

@@ -1,0 +1,49 @@
+schema_version: https://argstop.dev/contract/v1
+tool: rsync
+contract_version: 0.1.0
+commands:
+  default:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dry-run
+    net:
+    - kind: arg
+      mode: host_arg
+    rules:
+    - when:
+        kind: flag
+        match_flags:
+        - --delete
+        - --delete-before
+        - --delete-during
+        - --delete-after
+        - --delete-excluded
+        - --remove-source-files
+      then:
+        effect: delete
+        reversible: 'no'
+        requires_confirmation: true
+    - when:
+        kind: flag
+        match_flags:
+        - -e
+        - --rsh
+        - --rsync-path
+      then:
+        effect: admin
+        reversible: 'no'
+        requires_confirmation: true
+wrapper:
+  real_binary: rsync
+  flags:
+  - flag: -e
+    takes_value: true
+    scope: command
+  errors:
+  - regex: Permission denied|auth failed
+    code: auth_required
+    retryable: false
+    remediation: rsync remote credentials not injected

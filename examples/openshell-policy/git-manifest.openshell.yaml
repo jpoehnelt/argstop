@@ -1,0 +1,23 @@
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only:
+  - /usr
+  - /bin
+  - /lib
+  - /lib64
+  - /etc
+  - /proc
+  - /dev/urandom
+  - /sandbox/.git
+  read_write:
+  - /sandbox
+  - /tmp
+  - /dev/null
+  - /sandbox/.git/refs
+landlock:
+  compatibility: best_effort
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_policies: {}

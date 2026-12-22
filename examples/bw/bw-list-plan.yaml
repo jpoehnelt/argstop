@@ -1,0 +1,12 @@
+name: bw list plan declares Bitwarden service egress
+recipe: ../../recipes/bw.yaml
+command: [bw, list, items]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: read
+  network:
+    - api.bitwarden.com:443
+    - identity.bitwarden.com:443

@@ -1,0 +1,11 @@
+name: git push --force requires confirmation
+recipe: ../../recipes/git.yaml
+command: [git, push, --force, origin, main]
+env:
+  AGENT_MODE: "1"
+fixture: git_remote_repo
+expect:
+  exit_code: 82
+  stderr_json:
+    code: confirmation_required
+    retryable: false

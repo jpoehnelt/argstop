@@ -1,0 +1,10 @@
+name: cargo check plan is read with no network
+recipe: ../../recipes/cargo.yaml
+command: [cargo, check]
+env:
+  AGENT_MODE: "1"
+  AGENT_PLAN: "1"
+expect:
+  exit_code: 0
+  effect: read
+  network: []

@@ -1,0 +1,122 @@
+schema_version: https://argstop.dev/contract/v1
+tool: gcloud
+contract_version: 0.1.0
+commands:
+  version:
+    effect: read
+    reversible: 'yes'
+    net: []
+    inject:
+    - --format=json
+  config.list:
+    effect: read
+    reversible: 'yes'
+    net: []
+    inject:
+    - --format=json
+  auth.list:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      host_handles:
+      - gcloud
+    inject:
+    - --format=json
+  projects.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: googleapis.com:443
+    credentials:
+      host_handles:
+      - gcloud
+    inject:
+    - --format=json
+  compute.instances.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: googleapis.com:443
+    credentials:
+      host_handles:
+      - gcloud
+    inject:
+    - --format=json
+  run.services.list:
+    effect: read
+    reversible: 'yes'
+    net:
+    - kind: static
+      endpoint: googleapis.com:443
+    credentials:
+      host_handles:
+      - gcloud
+    inject:
+    - --format=json
+  run.deploy:
+    effect: write
+    reversible: partial
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: googleapis.com:443
+    credentials:
+      host_handles:
+      - gcloud
+    inject:
+    - --quiet
+  projects.delete:
+    effect: delete
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: googleapis.com:443
+    credentials:
+      host_handles:
+      - gcloud
+    inject:
+    - --quiet
+  iam:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net:
+    - kind: static
+      endpoint: googleapis.com:443
+    credentials:
+      host_handles:
+      - gcloud
+    inject:
+    - --quiet
+wrapper:
+  real_binary: gcloud
+  flags:
+  - flag: --project
+    scope: global
+    takes_value: true
+  - flag: --configuration
+    scope: global
+    takes_value: true
+  - flag: --account
+    scope: global
+    takes_value: true
+  env:
+    CLOUDSDK_CORE_DISABLE_PROMPTS: '1'
+    NO_COLOR: '1'
+  errors:
+  - regex: Reauthentication failed|You do not currently have an active account|UNAUTHENTICATED
+    code: auth_required
+    retryable: false
+    remediation: gcloud credentials not injected
+  - regex: PERMISSION_DENIED|does not have permission
+    code: policy_denied
+    retryable: false
+    remediation: GCP IAM denied the requested operation
+  - regex: RESOURCE_EXHAUSTED|Quota exceeded
+    code: rate_limited
+    retryable: true
+    remediation: Google Cloud API quota or rate limit exceeded

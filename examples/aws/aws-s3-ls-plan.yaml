@@ -1,0 +1,13 @@
+name: aws s3 ls plan declares state-derived aws api
+recipe: ../../recipes/aws.yaml
+command:
+- aws
+- s3
+- ls
+env:
+  AGENT_MODE: '1'
+  AGENT_PLAN: '1'
+expect:
+  exit_code: 0
+  effect: read
+  network: []

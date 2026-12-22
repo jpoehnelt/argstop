@@ -1,0 +1,39 @@
+# Reference OpenShell / NemoClaw sandbox image layering argstop-shim
+# under Landlock read-only paths (`/usr` and `/etc`).
+#
+# Recommended (no Rust build): replace COPY/RUN lines below with:
+#   COPY --from=ghcr.io/jpoehnelt/argstop-shim:v0.2.0 /usr/local/argstop /usr/local/argstop
+#
+# Local build after copying compiled binary and host broker PUBLIC key:
+#   mkdir -p ctx && cp target/release/argstop-shim ctx/ && cp approval.pub ctx/
+#   docker build -f examples/claws/nemoclaw/Dockerfile.sandbox -t argstop-sandbox ctx
+
+FROM debian:trixie-slim
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates git curl \
+  && rm -rf /var/lib/apt/lists/* \
+  && groupadd --system sandbox \
+  && useradd --system --gid sandbox --create-home --home-dir /sandbox sandbox
+
+# Root-owned shim binary and argv[0] hardlinks under /usr/local/argstop (read-only under Landlock).
+COPY argstop-shim /usr/local/argstop/bin/argstop-shim
+RUN chmod 0755 /usr/local/argstop/bin/argstop-shim \
+  && mkdir -p /usr/local/argstop/shims /etc/argstop /run/argstop \
+  && for tool in git gh kubectl; do \
+       ln /usr/local/argstop/bin/argstop-shim "/usr/local/argstop/shims/${tool}"; \
+     done \
+  && chmod 0755 /usr/local/argstop/shims
+
+# Public verification key only. Never copy the broker Ed25519 private key into the image.
+COPY approval.pub /etc/argstop/approval.pub
+RUN chmod 0644 /etc/argstop/approval.pub
+
+ENV PATH="/usr/local/argstop/shims:${PATH}" \
+    ARGSTOP_APPROVAL_SOCK="/run/argstop/approval.sock" \
+    ARGSTOP_APPROVAL_VERIFY_KEY_FILE="/etc/argstop/approval.pub"
+
+RUN /usr/local/argstop/bin/argstop-shim canary
+
+USER sandbox:sandbox
+WORKDIR /sandbox

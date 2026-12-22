@@ -1,0 +1,225 @@
+schema_version: https://argstop.dev/contract/v1
+tool: kubectl
+contract_version: 0.1.0
+defaults:
+  state_probes:
+  - state_0
+probes:
+  state_0:
+    kind: file_hash
+    paths:
+    - ${env:KUBECONFIG}
+    - ${env:HOME}/.kube/config
+    mode: first
+commands:
+  version:
+    effect: read
+    reversible: 'yes'
+    net: []
+    allowed_flags:
+    - --client
+    - -o
+    - --output
+    - --short
+    inject:
+    - --client=true
+    - --output=json
+  get:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+    allowed_flags:
+    - -o
+    - --output
+    - -n
+    - --namespace
+    - -A
+    - --all-namespaces
+    - -l
+    - --selector
+    - --field-selector
+    - --show-labels
+    - -w
+    - --watch
+    - --sort-by
+    - --no-headers
+    - --chunk-size
+    - --context
+    inject:
+    - --output=json
+  describe:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+    allowed_flags:
+    - -n
+    - --namespace
+    - -A
+    - --all-namespaces
+    - -l
+    - --selector
+    - --show-events
+    - --context
+  logs:
+    effect: read
+    reversible: 'yes'
+    io:
+      stdout: stream
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+    allowed_flags:
+    - -n
+    - --namespace
+    - -c
+    - --container
+    - --all-containers
+    - --tail
+    - --since
+    - --since-time
+    - --timestamps
+    - -p
+    - --previous
+    - --prefix
+    - --limit-bytes
+    - --context
+  diff:
+    effect: read
+    reversible: 'yes'
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+  config.current-context:
+    effect: read
+    reversible: 'yes'
+    net: []
+  config.get-contexts:
+    effect: read
+    reversible: 'yes'
+    net: []
+  create:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dry-run=server
+      - --output=yaml
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+  patch:
+    effect: write
+    reversible: partial
+    plan:
+      mode: native
+      args:
+      - --dry-run=server
+      - --output=yaml
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+  scale:
+    effect: write
+    reversible: 'yes'
+    plan:
+      mode: native
+      args:
+      - --dry-run=server
+      - --output=yaml
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+  rollout:
+    effect: write
+    reversible: partial
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+  apply:
+    effect: write
+    reversible: partial
+    io:
+      stdin: pipe
+    plan:
+      mode: native
+      args:
+      - --dry-run=server
+      - --output=yaml
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+  delete:
+    effect: delete
+    reversible: partial
+    requires_confirmation: true
+    plan:
+      mode: native
+      args:
+      - --dry-run=server
+      - --output=yaml
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+  exec:
+    effect: admin
+    reversible: 'no'
+    requires_confirmation: true
+    net: []
+    credentials:
+      host_handles:
+      - kubeconfig
+wrapper:
+  real_binary: kubectl
+  flags:
+  - flag: -n
+    scope: global
+    takes_value: true
+  - flag: --namespace
+    scope: global
+    takes_value: true
+  - flag: --context
+    scope: global
+    takes_value: true
+  - flag: --kubeconfig
+    scope: global
+    takes_value: true
+  - flag: -json
+    single_dash_word: true
+    scope: command
+  - flag: -o
+    takes_value: true
+    scope: command
+  - flag: -f
+    takes_value: true
+    scope: command
+  env:
+    KUBECTL_EXTERNAL_DIFF: 'true'
+  errors:
+  - regex: the server has asked for the client to provide credentials|You must be
+      logged in|Unauthorized
+    code: auth_required
+    retryable: false
+    remediation: kube credentials not injected
+  - regex: forbidden|cannot .* in the namespace|is forbidden
+    code: policy_denied
+    retryable: false
+    remediation: kubernetes RBAC denied the requested operation
+  - regex: Too Many Requests|rate limit
+    code: rate_limited
+    retryable: true
+    remediation: kubernetes API rate limited the request
