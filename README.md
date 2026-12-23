@@ -1,10 +1,20 @@
 # argstop
 
-`argstop` checks the subcommands and flags an AI agent passes to a CLI.
+How do you let an AI agent list Git branches without giving it permission to delete them?
 
-If you allow every command that starts with `git branch`, you've also allowed `git branch -D topic`. That deletes the local branch even if you haven't merged it.
+A rule that allows anything starting with `git branch` also allows `git branch -D topic`. That deletes `topic` even if you haven't merged it.
 
-The [Git contract](recipes/git.yaml) lets the agent list branches and requires approval to delete one. The same rules apply when a script calls Git through `PATH` because `argstop` checks the arguments after the shell expands variables.
+`argstop` checks the subcommand and flags an agent passes to a CLI. Here are the results for the bundled [Git contract](recipes/git.yaml).
+
+| Command | Decision |
+| --- | --- |
+| `git branch` | `allow` |
+| `git branch -D topic` | `ask` |
+| `git -c color.ui=never branch` | `deny` |
+
+The last command just turns off color. The contract blocks `-c` because it lets you override Git configuration for a single command.
+
+The same rules apply when [a shell script calls Git](https://jpoehnelt.github.io/argstop/#git-example) through the agent's `PATH`.
 
 ## Install
 
@@ -18,21 +28,13 @@ If the installer prints an `export PATH` command, run it in your shell.
 
 ## Check a command
 
-Run `classify` in a Git repository. It prints JSON without running the command you pass after `--`.
+Run `classify` in a Git repository. It prints a JSON `decision` without running the command you pass after `--`.
 
 ```bash
 argstop classify -- git branch
 argstop classify -- git branch -D topic
 argstop classify -- git -c color.ui=never branch
 ```
-
-Look for the `decision` field in each result.
-
-| Command | Decision | Why |
-| --- | --- | --- |
-| `git branch` | `allow` | Git lists local branches. |
-| `git branch -D topic` | `ask` | The `-D` flag deletes a branch. |
-| `git -c color.ui=never branch` | `deny` | The contract rejects the global `-c` flag, even for a color setting. |
 
 To see what the agent sees, run the last command with `exec`.
 

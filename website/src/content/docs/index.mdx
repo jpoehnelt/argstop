@@ -1,11 +1,11 @@
 ---
 title: CLI permissions for AI agents
-description: Check the subcommand and flags an AI agent passes to Git and other CLIs. Preview which commands argstop allows, denies, or sends for approval.
+description: See how argstop checks the flags an AI agent passes to Git. Preview which commands it allows, blocks, or sends for approval.
 template: splash
 tableOfContents: false
 hero:
   title: CLI permissions for&nbsp;AI&nbsp;agents
-  tagline: Let your agent list Git branches. Require approval before it deletes one. Both commands start with <code>git branch</code>.
+  tagline: <code>argstop</code> checks the flags your agent passes to a CLI, even when a shell script makes the call.
   actions:
     - text: Install argstop
       link: '#install'
@@ -17,15 +17,28 @@ hero:
 
 ## Git example
 
-Each CLI has a set of rules called a contract. When an agent runs Git, `argstop` checks the arguments against the [Git contract](./contracts/git/) after the shell expands variables.
+Can you tell whether `branches.sh` will delete a branch? The script has one line.
 
-| Command | Decision |
-| --- | --- |
-| `git branch` | Allow |
-| `git branch -D topic` | Ask |
-| `git -c color.ui=never branch` | Deny |
+```sh frame="none"
+git branch "$@"
+```
 
-The Git contract rejects the global `-c` flag even when you're only turning off color. `git branch --no-color` works.
+Without arguments, the script lists local branches. With `-D topic`, it deletes `topic` even if you haven't merged it.
+
+The [Git contract](./contracts/git/) requires approval to delete a branch. In this test repository, `--mode deny-all` tells the broker to deny every approval request.
+
+```text frame="none" wrap
+$ argstop exec --mode deny-all -- sh branches.sh
+* main
+  topic
+$ argstop exec --mode deny-all -- sh branches.sh -D topic
+git: operation requires approval and was denied
+$ git branch --list
+* main
+  topic
+```
+
+The first call to Git didn't need approval. On the second call, the shell expanded `"$@"` to `-D topic` before `argstop` checked the arguments.
 
 ## Install
 
