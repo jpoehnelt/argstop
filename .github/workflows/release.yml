@@ -26,10 +26,10 @@ jobs:
       matrix:
         include:
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-15
             musl: false
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-15
             musl: false
           - target: x86_64-unknown-linux-musl
             os: ubuntu-latest
@@ -116,7 +116,8 @@ jobs:
       - name: Generate SHA256SUMS.txt
         run: |
           cd dist
-          LC_ALL=C ls -1 argstop-*.tar.gz | LC_ALL=C sort | xargs sha256sum > SHA256SUMS.txt
+          export LC_ALL=C
+          sha256sum argstop-*.tar.gz > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Attest build provenance
         if: github.event.repository.private == false
